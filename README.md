@@ -1,6 +1,5 @@
 # Connect_Anshu — Personal Blogging App
 
-<!-- Tech stack badges — generated from project summary -->
 
 ![Static Badge](https://img.shields.io/badge/Next.js-v16.2-000000?logo=nextdotjs&logoColor=white&color=000000)
 ![Static Badge](https://img.shields.io/badge/React-v19.2-61DAFB?logo=react&logoColor=black&color=61DAFB)
