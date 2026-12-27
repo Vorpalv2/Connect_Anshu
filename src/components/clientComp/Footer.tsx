@@ -21,23 +21,23 @@ const SOCIAL_LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/theanshuanand' },
 ];
 
-type LetterItem = {
-  char: string;
-  id: number;
-  isSpace: boolean;
+type WordGroup = {
+  wordIndex: number;
+  letters: { char: string; id: number }[];
 };
 
 export const Footer: React.FC<FooterProps> = ({
   name = 'ANSHU ANAND',
   tagline = '',
 }) => {
-  const letters: LetterItem[] = name
+  let nextId = 0;
+  const wordGroups: WordGroup[] = name
     .toUpperCase()
-    .split('')
-    .map((char, idx) => ({
-      char,
-      id: idx,
-      isSpace: char === ' ',
+    .trim()
+    .split(/\s+/)
+    .map((word, wordIndex) => ({
+      wordIndex,
+      letters: word.split('').map((char) => ({ char, id: nextId++ })),
     }));
 
   const footerRef = useRef<HTMLElement>(null);
@@ -349,39 +349,42 @@ export const Footer: React.FC<FooterProps> = ({
       {/* ── Giant Interactive Wordmark ── */}
       <div
         aria-label={name}
-        className="w-full flex flex-wrap sm:flex-nowrap items-start justify-between leading-[0.88] tracking-[-0.04em] pointer-events-none"
+        className="w-full flex flex-col gap-1.5 sm:flex-row sm:gap-0 sm:items-start sm:justify-between leading-[0.88] tracking-[-0.04em] pointer-events-none text-[19.5vw] sm:text-[clamp(2.9rem,11.2vw,12.2rem)]"
         style={{
           fontFamily: 'var(--font-archivo-black), sans-serif',
-          fontSize: 'clamp(2.9rem, 11.2vw, 12.2rem)',
         }}
       >
-        {letters.map((item) =>
-          item.isSpace ? (
-            <span
-              key={item.id}
-              aria-hidden="true"
-              className="inline-block w-[0.26em] shrink-0"
-            />
-          ) : (
-            <span
-              key={item.id}
-              ref={(el) => {
-                if (el) letterElsRef.current.set(item.id, el);
-                else letterElsRef.current.delete(item.id);
-              }}
-              onMouseEnter={() => {
-                if (!engineRef.current) startPhysics(item.id);
-              }}
-              onPointerDown={(e) => handleLetterPointerDown(item.id, e)}
-              onPointerMove={handleLetterPointerMove}
-              onPointerUp={handleLetterPointerUp}
-              onPointerCancel={handleLetterPointerUp}
-              className="relative z-10 inline-block pointer-events-auto cursor-grab active:cursor-grabbing will-change-transform touch-none"
-            >
-              {item.char}
-            </span>
-          )
-        )}
+        {wordGroups.map((group, groupIdx) => (
+          <React.Fragment key={group.wordIndex}>
+            {groupIdx > 0 && (
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-block w-[0.26em] shrink-0"
+              />
+            )}
+            <div className="w-full flex items-start justify-between sm:contents">
+              {group.letters.map((item) => (
+                <span
+                  key={item.id}
+                  ref={(el) => {
+                    if (el) letterElsRef.current.set(item.id, el);
+                    else letterElsRef.current.delete(item.id);
+                  }}
+                  onMouseEnter={() => {
+                    if (!engineRef.current) startPhysics(item.id);
+                  }}
+                  onPointerDown={(e) => handleLetterPointerDown(item.id, e)}
+                  onPointerMove={handleLetterPointerMove}
+                  onPointerUp={handleLetterPointerUp}
+                  onPointerCancel={handleLetterPointerUp}
+                  className="relative z-10 inline-block pointer-events-auto cursor-grab active:cursor-grabbing will-change-transform touch-none"
+                >
+                  {item.char}
+                </span>
+              ))}
+            </div>
+          </React.Fragment>
+        ))}
       </div>
 
       {/* ── Bottom Editorial Navigation & Tagline ── */}

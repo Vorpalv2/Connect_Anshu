@@ -286,8 +286,8 @@ export const AboutMe: React.FC = () => {
               </div>
             </div>
 
-            {/* Collage column */}
-            <div className="lg:col-span-4 relative h-[280px] sm:h-[340px] lg:h-[420px]">
+            {/* Collage column (hidden on mobile so hero fits cleanly above stacked cards) */}
+            <div className="hidden lg:block lg:col-span-4 relative h-[420px]">
               <div className="absolute top-0 right-2 w-[70%] aspect-[4/5] rotate-3 rounded-lg overflow-hidden border-4 border-white shadow-xl">
                 <img
                   src="/ProfileImage1.jpg"
