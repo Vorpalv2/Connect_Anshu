@@ -1,6 +1,8 @@
 import Archive from "@/components/clientComp/AllBlogsComponent";
 import { getAllPostsList } from "@/sanity/queries/blogqueries";
 
+export const revalidate = 60;
+
 export const metadata = {
   title: "Blogs - Anshu Anand",
 };

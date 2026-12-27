@@ -56,7 +56,7 @@ const caveat = Caveat({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://www.anshuanand.in"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.anshuanand.com"
   ),
   title: {
     default: "Connect - Anshu Anand - Content Creator & Marketer",

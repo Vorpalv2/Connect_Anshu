@@ -10,6 +10,8 @@ import BlogPageServerWrapper from "@/components/serverComp/BlogPageServerWrapper
 import { Suspense } from "react";
 import { PostGridSkeleton } from "@/components/serverComp/PostGrid";
 
+export const revalidate = 60;
+
 export const metadata = {
   title: "Blog - Anshu Anand - Content Creator & Marketer",
 };

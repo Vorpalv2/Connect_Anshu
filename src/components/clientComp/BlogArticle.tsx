@@ -541,7 +541,7 @@ export default function BlogArticle({
   }
 
   const siteOrigin =
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.anshuanand.in';
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.anshuanand.com';
   const shareUrl = `${siteOrigin.replace(/\/$/, '')}/blogs/${post.slug}`;
   const avatarUrl = resolveImageUrl(post.author.avatar, { width: 160, height: 160, quality: 80 });
   const coverUrl = resolveImageUrl(post.coverImage, { width: 1400, quality: 85 });

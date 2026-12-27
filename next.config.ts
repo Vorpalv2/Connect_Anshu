@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
       },
       { protocol: "https", hostname: "sp-ao.shortpixel.ai" },
+      { protocol: "https", hostname: "www.anshuanand.com" },
+      { protocol: "https", hostname: "anshuanand.com" },
       { protocol: "https", hostname: "www.anshuanand.in" },
     ],
   },

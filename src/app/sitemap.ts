@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getPostsList } from "@/sanity/queries/blogqueries";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.anshuanand.in"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.anshuanand.com"
 ).replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

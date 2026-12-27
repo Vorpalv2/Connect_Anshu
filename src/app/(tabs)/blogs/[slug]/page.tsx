@@ -8,7 +8,7 @@ import {
 } from "@/sanity/queries/blogqueries";
 import type { Metadata } from "next";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 type Props = {
   params: Promise<{ slug: string }>;
