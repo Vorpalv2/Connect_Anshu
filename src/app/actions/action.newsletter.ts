@@ -35,7 +35,7 @@ export default async function ActionNewsletter(formdata: FormData) {
   try {
     const data = await resend.emails.send({
       from,
-      to: "contact@anshuanand.in",
+      to: "connect@anshuanand.com",
       subject: `⚡ New Subscriber from ${email}`,
       react: NewsletterEmail({
         email,

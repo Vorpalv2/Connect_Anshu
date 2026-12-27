@@ -46,7 +46,7 @@ export default async function ActionContactForm(formdata: FormData) {
   try {
     const data = await resend.emails.send({
       from,
-      to: "contact@anshuanand.in",
+      to: "connect@anshuanand.com",
       replyTo: email,
       subject: `⚡ New Message from ${name}`,
       react: ContactEmail({
