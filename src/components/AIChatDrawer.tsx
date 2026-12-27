@@ -10,14 +10,23 @@ const PALETTE = ['#F5E900', '#FF3B30', '#2E4BFF', '#FFB4B0', '#8FD3FF'];
 
 export default function AIChatDrawer() {
   const { isOpen, closeChat } = useChatContext();
-  const { messages, sendMessage, status } = useChat();
+  const { messages, sendMessage, setMessages, status, error } = useChat();
   const [input, setInput] = useState("");
   const pathname = usePathname();
+  const prevPathnameRef = useRef(pathname);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isStreaming = status === 'streaming' || status === 'submitted';
+
+  // Reset conversation when navigating to a different post/page
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      setMessages([]);
+    }
+  }, [pathname, setMessages]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -86,16 +95,9 @@ export default function AIChatDrawer() {
           flexDirection: "column",
           transform: isOpen ? "translateX(0)" : "translateX(100%)",
           transition: "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "var(--font-inter), sans-serif",
         }}
       >
-        {/* Google Fonts */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-
         {/* ─── Header ────────────────────────────────────────────────────── */}
         <header
           style={{
@@ -128,7 +130,7 @@ export default function AIChatDrawer() {
                   fontWeight: 700,
                   color: "#FFFDF5",
                   margin: 0,
-                  fontFamily: "'Archivo Black', sans-serif",
+                  fontFamily: "var(--font-archivo-black), sans-serif",
                   letterSpacing: "-0.01em",
                 }}
               >
@@ -140,7 +142,7 @@ export default function AIChatDrawer() {
                     fontSize: 10,
                     color: "#F5E900",
                     margin: "3px 0 0",
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: "var(--font-ibm-plex-mono), monospace",
                     fontWeight: 600,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
@@ -154,7 +156,7 @@ export default function AIChatDrawer() {
                     fontSize: 10,
                     color: "rgba(255,253,245,0.45)",
                     margin: "3px 0 0",
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: "var(--font-ibm-plex-mono), monospace",
                     fontWeight: 600,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
@@ -183,7 +185,7 @@ export default function AIChatDrawer() {
               fontSize: 13,
               fontWeight: 700,
               transition: "all 0.15s ease",
-              fontFamily: "'IBM Plex Mono', monospace",
+              fontFamily: "var(--font-ibm-plex-mono), monospace",
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = "#F5E900";
@@ -246,7 +248,7 @@ export default function AIChatDrawer() {
                   fontWeight: 700,
                   color: "#14121A",
                   margin: "0 0 6px",
-                  fontFamily: "'Archivo Black', sans-serif",
+                  fontFamily: "var(--font-archivo-black), sans-serif",
                 }}
               >
                 Ask anything about this post
@@ -257,7 +259,7 @@ export default function AIChatDrawer() {
                   color: "rgba(20,18,26,0.55)",
                   margin: 0,
                   lineHeight: 1.6,
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "var(--font-inter), sans-serif",
                 }}
               >
                 Get summaries, key takeaways, or ask specific questions regarding the content.
@@ -288,7 +290,7 @@ export default function AIChatDrawer() {
                       backgroundColor: color,
                       fontSize: 11,
                       fontWeight: 700,
-                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontFamily: "var(--font-ibm-plex-mono), monospace",
                       letterSpacing: "0.07em",
                       textTransform: "uppercase",
                       color: "#14121A",
@@ -331,7 +333,7 @@ export default function AIChatDrawer() {
                   style={{
                     fontSize: 10,
                     fontWeight: 700,
-                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontFamily: "var(--font-ibm-plex-mono), monospace",
                     letterSpacing: "0.12em",
                     textTransform: "uppercase",
                     color: isUser ? "#FF3B30" : "rgba(20,18,26,0.45)",
@@ -357,7 +359,7 @@ export default function AIChatDrawer() {
                     lineHeight: 1.65,
                     whiteSpace: "pre-wrap",
                     wordBreak: "break-word",
-                    fontFamily: "'Inter', sans-serif",
+                    fontFamily: "var(--font-inter), sans-serif",
                   }}
                 >
                   {message.parts.map((part, i) => {
@@ -387,7 +389,7 @@ export default function AIChatDrawer() {
                 style={{
                   fontSize: 10,
                   fontWeight: 700,
-                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontFamily: "var(--font-ibm-plex-mono), monospace",
                   letterSpacing: "0.12em",
                   textTransform: "uppercase",
                   color: "rgba(20,18,26,0.45)",
@@ -426,6 +428,25 @@ export default function AIChatDrawer() {
             </div>
           )}
 
+          {error && (
+            <div
+              role="alert"
+              style={{
+                padding: "10px 14px",
+                borderRadius: 10,
+                backgroundColor: "#FFB4B0",
+                border: "2px solid #14121A",
+                boxShadow: "3px 3px 0 #14121A",
+                color: "#14121A",
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: "var(--font-ibm-plex-mono), monospace",
+              }}
+            >
+              {error.message || "Something went wrong. Please try again in a moment."}
+            </div>
+          )}
+
           <div ref={messagesEndRef} />
         </div>
 
@@ -459,7 +480,7 @@ export default function AIChatDrawer() {
               fontSize: 14,
               outline: "none",
               transition: "box-shadow 0.15s ease",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "var(--font-inter), sans-serif",
             }}
             onFocus={(e) => {
               e.target.style.boxShadow = "3px 3px 0 #14121A";
@@ -480,7 +501,7 @@ export default function AIChatDrawer() {
               borderRadius: 10,
               padding: "11px 18px",
               fontSize: 13,
-              fontFamily: "'IBM Plex Mono', monospace",
+              fontFamily: "var(--font-ibm-plex-mono), monospace",
               letterSpacing: "0.07em",
               textTransform: "uppercase",
               cursor: !input.trim() || isStreaming ? "not-allowed" : "pointer",

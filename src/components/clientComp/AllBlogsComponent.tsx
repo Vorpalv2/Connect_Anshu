@@ -71,7 +71,6 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
 
   return (
     <>
-      <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style>{`
         @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
         .cat-btn:hover  { background-color: #14121A !important; color: #FFFDF5 !important; }
@@ -81,13 +80,13 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
         .search-input:focus { outline: none; border-bottom-color: #2E4BFF !important; }
       `}</style>
 
-      <div style={{ minHeight: "100vh", backgroundColor: "#FFFDF5", color: "#14121A", overflowX: "clip", fontFamily: "'Inter',sans-serif" }}>
+      <div style={{ minHeight: "100vh", backgroundColor: "#FFFDF5", color: "#14121A", overflowX: "clip", fontFamily: "var(--font-inter),sans-serif" }}>
 
         {/* ── Ticker ── */}
         <div style={{ overflow: "hidden", whiteSpace: "nowrap", backgroundColor: "#FF3B30", borderBottom: "2px solid #14121A" }}>
           <div style={{ display: "inline-flex", animation: "marquee 28s linear infinite" }}>
             {tickerItems.map((item, i) => (
-              <span key={i} style={{ display: "inline-block", padding: "10px 28px", fontFamily: "'Archivo Black',sans-serif", fontStyle: "italic", textTransform: "uppercase", fontSize: 13, letterSpacing: "0.06em", color: "#FFFDF5" }}>
+              <span key={i} style={{ display: "inline-block", padding: "10px 28px", fontFamily: "var(--font-archivo-black),sans-serif", fontStyle: "italic", textTransform: "uppercase", fontSize: 13, letterSpacing: "0.06em", color: "#FFFDF5" }}>
                 {item} ·
               </span>
             ))}
@@ -98,10 +97,10 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
         <section style={{ padding: "clamp(48px,8vw,80px) 6vw clamp(32px,4vw,48px)", borderBottom: "2px solid #14121A", display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 24, backgroundColor: "#FFF6DE" }}>
           <div>
             {/* draft pill */}
-            <div style={{ display: "inline-flex", padding: "5px 14px", border: "2px solid #14121A", borderRadius: 999, fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", backgroundColor: "#fff", boxShadow: "3px 3px 0 #14121A", transform: "rotate(-1deg)", marginBottom: 20 }}>
+            <div style={{ display: "inline-flex", padding: "5px 14px", border: "2px solid #14121A", borderRadius: 999, fontSize: 11, fontFamily: "var(--font-ibm-plex-mono),monospace", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", backgroundColor: "#fff", boxShadow: "3px 3px 0 #14121A", transform: "rotate(-1deg)", marginBottom: 20 }}>
               Draft No. 002 · Full archive
             </div>
-            <h1 style={{ fontFamily: "'Archivo Black',sans-serif", fontSize: "clamp(42px,8vw,96px)", lineHeight: 1.0, letterSpacing: "-0.02em", margin: 0 }}>
+            <h1 style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontSize: "clamp(42px,8vw,96px)", lineHeight: 1.0, letterSpacing: "-0.02em", margin: 0 }}>
               Every{" "}
               <span style={{ display: "inline-block", padding: "5px 14px", margin:"15px 0px", backgroundColor: "#F5E900", border: "2px solid #14121A", boxShadow: "5px 5px 0 #14121A", fontStyle: "italic", transform: "rotate(-1.5deg)" }}>
                 Blog
@@ -125,7 +124,7 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="search-input"
-                  style={{ border: "none", borderBottom: "2px solid transparent", padding: "10px 18px", fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, width: 220, backgroundColor: "transparent", color: "#14121A" }}
+                  style={{ border: "none", borderBottom: "2px solid transparent", padding: "10px 18px", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 13, width: 220, backgroundColor: "transparent", color: "#14121A" }}
                 />
                 <button onClick={() => { setSearchOpen(false); setQuery(""); }} style={{ padding: "10px 14px", backgroundColor: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}>
                   <X size={16} color="#14121A" />
@@ -134,14 +133,14 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
             ) : (
               <button
                 onClick={() => setSearchOpen(true)}
-                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 18px", border: "2px solid #14121A", borderRadius: 999, backgroundColor: "#fff", fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", cursor: "pointer", boxShadow: "3px 3px 0 #14121A" }}
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 18px", border: "2px solid #14121A", borderRadius: 999, backgroundColor: "#fff", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", cursor: "pointer", boxShadow: "3px 3px 0 #14121A" }}
               >
                 <Search size={14} /> Search
               </button>
             )}
 
             {/* post count badge */}
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: "rgba(20,18,26,0.45)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+            <div style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, color: "rgba(20,18,26,0.45)", letterSpacing: "0.1em", textTransform: "uppercase" }}>
               {filtered.length} / {allBlogs.length} posts
             </div>
           </div>
@@ -149,7 +148,7 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
 
         {/* ── Category filter strip ── */}
         <div style={{ padding: "20px 6vw", borderBottom: "2px solid #14121A", display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", backgroundColor: "#FFFDF5", overflowX: "auto" }}>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(20,18,26,0.4)", marginRight: 4, whiteSpace: "nowrap" }}>
+          <span style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(20,18,26,0.4)", marginRight: 4, whiteSpace: "nowrap" }}>
             Filter:
           </span>
           {ALL_CATEGORIES.map((cat, i) => {
@@ -163,7 +162,7 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
                   padding: "5px 14px",
                   border: "2px solid #14121A",
                   borderRadius: 999,
-                  fontFamily: "'IBM Plex Mono',monospace",
+                  fontFamily: "var(--font-ibm-plex-mono),monospace",
                   fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: "0.1em",
@@ -188,10 +187,10 @@ export default function Archive({ AllBlogs }: { AllBlogs: SanityPost[] }) {
           {/* Empty state */}
           {filtered.length === 0 && (
             <div style={{ textAlign: "center", padding: "80px 0" }}>
-              <div style={{ display: "inline-block", padding: "6px 18px", backgroundColor: "#FFB4B0", border: "2px solid #14121A", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", transform: "rotate(-2deg)", marginBottom: 20, boxShadow: "3px 3px 0 #14121A" }}>
+              <div style={{ display: "inline-block", padding: "6px 18px", backgroundColor: "#FFB4B0", border: "2px solid #14121A", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", transform: "rotate(-2deg)", marginBottom: 20, boxShadow: "3px 3px 0 #14121A" }}>
                 Nothing here
               </div>
-              <h3 style={{ fontFamily: "'Archivo Black',sans-serif", fontSize: 28, margin: "0 0 10px" }}>
+              <h3 style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontSize: 28, margin: "0 0 10px" }}>
                 No posts match that filter.
               </h3>
               <p style={{ fontSize: 14, color: "rgba(20,18,26,0.55)" }}>

@@ -1,11 +1,10 @@
 "use client";
 import React, { useState } from "react";
-import { Globe, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Socials from "./Socials";
-import AIChatButton from "./AIChatButton";
 
 interface NavItem {
   label: string;
@@ -25,21 +24,11 @@ const NAV_ITEMS: NavItem[] = [
 export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
-  // const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  // const [searchQuery, setSearchQuery] = useState<string>("");
-
-  const pathname = usePathname()
-
+  const pathname = usePathname();
 
   return (
     <>
-      {/* Import stylized script font for the logo */}
-      <link
-        href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap"
-        rel="stylesheet"
-      />
-
-      <header className="w-full bg-white border-b border-gray-100 px-6 py-4 transition-all">
+      <header className="sticky top-0 z-[100] w-full bg-white/95 backdrop-blur-sm border-b-2 border-[#14121A] shadow-[0_4px_14px_rgba(20,18,26,0.12)] px-6 py-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-6">
           {/* Stylized Logo */}
           <motion.div
@@ -60,7 +49,7 @@ export const Navbar: React.FC = () => {
               ease: [0.16, 1, 0.3, 1], // custom cubic-bezier for a sharp snap-in
             }}
             className="text-3xl md:text-4xl text-black select-none transition-transform hover:scale-105"
-            style={{ fontFamily: "'Caveat', cursive" }}
+            style={{ fontFamily: "var(--font-caveat), cursive" }}
           >
             Anshu Anand
           </motion.div>
@@ -68,7 +57,10 @@ export const Navbar: React.FC = () => {
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center space-x-8" style={{viewTransitionName:'navbar'}}>
             {NAV_ITEMS.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
 
                 return (
                   <Link
@@ -91,9 +83,7 @@ export const Navbar: React.FC = () => {
 
           {/* Social Icons & Search */}
           <div className="hidden md:flex items-center space-x-5 text-gray-700">
-            {/*<button onClick={openChat}>Chat</button>*/}
               <Socials size={42}/>
-            <AIChatButton/>
             <motion.span
               initial={{ y: 0,x:0 }}
               animate={{ y: [0, -4, 4, -4, 4, 0],x: [0, -8, 8, -8, 8, 0] }}
@@ -120,19 +110,27 @@ export const Navbar: React.FC = () => {
         {isMobileMenuOpen && (
           <div className="lg:hidden pt-4 pb-2 border-t border-gray-100 mt-3 space-y-3">
             <nav className="flex flex-col space-y-2">
-              {NAV_ITEMS.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className={`text-xs font-semibold tracking-wider py-1.5 px-2 rounded ${
-                    item.isActive
-                      ? "bg-gray-100 text-black"
-                      : "text-gray-600 hover:text-black"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.href);
+
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`text-xs font-semibold tracking-wider py-1.5 px-2 rounded ${
+                      isActive
+                        ? "bg-gray-100 text-black"
+                        : "text-gray-600 hover:text-black"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
 
             <div className="flex items-center space-x-4 pt-3 border-t border-gray-100 text-gray-700">

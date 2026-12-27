@@ -9,12 +9,14 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "https://images.unsplash.com",
-        port: "",
-        search: "",
+        hostname: "cdn.sanity.io",
       },
-      { protocol: "https", hostname: "sp-ao.shortpixel.ai", port: "", search: "" },
-            {protocol:"https",hostname:"www.anshuanand.in",port:"",search:""}
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+      { protocol: "https", hostname: "sp-ao.shortpixel.ai" },
+      { protocol: "https", hostname: "www.anshuanand.in" },
     ],
   },
 };

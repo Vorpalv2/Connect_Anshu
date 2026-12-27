@@ -1,89 +1,56 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Eye } from 'lucide-react';
 import { incrementViews } from '@/app/actions/action.viewCount';
 
 interface ViewCountProps {
   slug: string;
+  dark?: boolean;
 }
 
-export default function ViewCount({ slug }: ViewCountProps) {
-  // 1. Initial null state avoids showing "0" while fetching
+export default function ViewCount({ slug, dark = false }: ViewCountProps) {
   const [views, setViews] = useState<number | null>(null);
-
-
-  // 2. Guard against React 18 Strict Mode double-invocations
   const hasIncremented = useRef(false);
 
-
   useEffect(() => {
-    // Don't run if slug isn't ready yet!
     if (!slug || hasIncremented.current) return;
     hasIncremented.current = true;
 
-    // console.log("Calling incrementViews with slug:", slug);
-
     incrementViews(slug)
       .then((newCount) => {
-        // console.log("Received newCount from server:", newCount);
         if (typeof newCount === 'number') {
           setViews(newCount);
-        } else {
-          console.warn("newCount is not a number:", newCount);
         }
       })
       .catch((err) => {
-        console.error("Error calling incrementViews:", err);
+        console.error('Error calling incrementViews:', err);
       });
   }, [slug]);
 
-  // console.log(views)
-
-  // Render nothing until the count is resolved (prevents layout shift)
   if (views === null) return null;
+
+  const border = dark ? '#EEEBE3' : '#14121A';
+  const bg = dark ? '#1C1C1C' : '#FFFDF5';
+  const fg = dark ? '#EEEBE3' : '#14121A';
 
   return (
     <div
+      aria-label={`${views.toLocaleString()} ${views === 1 ? 'read' : 'reads'}`}
+      className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border-2 text-[11px] font-bold tracking-[0.12em] uppercase select-none transition-colors duration-200"
       style={{
-        position: "fixed",
-        bottom: 12,
-        right: 12,
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 7,
-        padding: "5px 12px 5px 8px",
-        backgroundColor: "#F5E900",
-        border: "2px solid #14121A",
-        borderRadius: 999,
-        boxShadow: "3px 3px 0 #14121A",
-        transform: "rotate(-1.5deg)",
-        fontFamily: "'IBM Plex Mono', monospace",
-        fontSize: 11,
-        fontWeight: 700,
-        letterSpacing: "0.1em",
-        textTransform: "uppercase",
-        color: "#14121A",
-        whiteSpace: "nowrap",
-        zIndex: 10,
+        fontFamily: 'var(--font-ibm-plex-mono), monospace',
+        backgroundColor: bg,
+        borderColor: border,
+        color: fg,
+        boxShadow: `3px 3px 0 ${border}`,
       }}
     >
-      {/* Inline SVG Eye Icon */}
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="#14121A"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-        <circle cx="12" cy="12" r="3" />
-      </svg>
-
-      {/* Number formatted with commas (e.g., 1,234) */}
-      {views}
+      <span className="w-5 h-5 rounded-full flex items-center justify-center bg-[#F5E900] text-[#14121A] border border-[#14121A] shrink-0">
+        <Eye size={11} strokeWidth={2.5} />
+      </span>
+      <span>{views.toLocaleString()}</span>
+      <span className="opacity-55">{views === 1 ? 'read' : 'reads'}</span>
     </div>
   );
 }

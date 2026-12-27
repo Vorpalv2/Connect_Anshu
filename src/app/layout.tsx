@@ -1,16 +1,79 @@
 import type { Metadata } from "next";
+import {
+  Archivo_Black,
+  Caveat,
+  Fraunces,
+  IBM_Plex_Mono,
+  Inter,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
-import CMDPaletteModal from "@/components/clientComp/CMDPaletteModal";
-import Navbar from "@/components/clientComp/Navbar";
-import Footer from "@/components/clientComp/Footer";
-import { ChatProvider } from "@/components/context/AIChatContext";
-import AIChatDrawer from "@/components/AIChatDrawer";
+import SiteChrome from "@/components/clientComp/SiteChrome";
 // import { SanityLive } from "@/sanity/lib/live";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["300", "600", "900"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const archivoBlack = Archivo_Black({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-archivo-black",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-caveat",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Connect - Anshu Anand - Content Creator & Marketer | Connect Now",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://www.anshuanand.in"
+  ),
+  title: {
+    default: "Connect - Anshu Anand - Content Creator & Marketer",
+    template: "%s | Anshu Anand",
+  },
   description:
-    "Connect - Anshu Anand - Content Creator & Marketer | Connect Now",
+    "Personal blog and portfolio of Anshu Anand — content creator, marketer, and storyteller.",
+  openGraph: {
+    type: "website",
+    siteName: "Connect — Anshu Anand",
+    title: "Connect - Anshu Anand - Content Creator & Marketer",
+    description:
+      "Personal blog and portfolio of Anshu Anand — content creator, marketer, and storyteller.",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({
@@ -19,27 +82,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="data-scroll-behavior='smooth' ">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,600;1,9..144,900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="en"
+      className={`scroll-smooth ${fraunces.variable} ${spaceGrotesk.variable} ${archivoBlack.variable} ${ibmPlexMono.variable} ${inter.variable} ${caveat.variable}`}
+    >
       <body className="antialiased">
-        <ChatProvider>
-          <Navbar />
-          {children}
-          <Footer />
-          <CMDPaletteModal />
-          <AIChatDrawer />
-        </ChatProvider>
+        <SiteChrome>{children}</SiteChrome>
         {/*<SanityLive/>*/}
       </body>
     </html>

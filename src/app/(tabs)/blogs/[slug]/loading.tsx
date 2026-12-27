@@ -43,15 +43,10 @@ export default function Loading() {
           display: "flex",
           flexDirection: "column",
           overflowX: "clip",
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "var(--font-inter), sans-serif",
           color: "#14121A",
         }}
       >
-        <link
-          href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
-
         {/* ── Top ticker ── */}
         <div
           style={{
@@ -74,7 +69,7 @@ export default function Loading() {
                 style={{
                   display: "inline-block",
                   padding: "9px 28px",
-                  fontFamily: "'Archivo Black',sans-serif",
+                  fontFamily: "var(--font-archivo-black),sans-serif",
                   fontStyle: "italic",
                   textTransform: "uppercase",
                   fontSize: 13,
@@ -176,7 +171,7 @@ export default function Loading() {
                 backgroundColor: "#F5E900",
                 border: "2px solid #14121A",
                 boxShadow: "3px 3px 0 #14121A",
-                fontFamily: "'IBM Plex Mono',monospace",
+                fontFamily: "var(--font-ibm-plex-mono),monospace",
                 fontSize: 10,
                 fontWeight: 700,
                 letterSpacing: "0.15em",
@@ -202,7 +197,7 @@ export default function Loading() {
                 backgroundColor: "#FFB4B0",
                 border: "2px solid #14121A",
                 boxShadow: "3px 3px 0 #14121A",
-                fontFamily: "'IBM Plex Mono',monospace",
+                fontFamily: "var(--font-ibm-plex-mono),monospace",
                 fontSize: 10,
                 fontWeight: 700,
                 letterSpacing: "0.15em",
@@ -264,7 +259,7 @@ export default function Loading() {
               >
                 <span
                   style={{
-                    fontFamily: "'Archivo Black',sans-serif",
+                    fontFamily: "var(--font-archivo-black),sans-serif",
                     fontStyle: "italic",
                     fontSize: 18,
                     color: "#F5E900",
@@ -297,7 +292,7 @@ export default function Loading() {
             <div style={{ textAlign: "center" }}>
               <h1
                 style={{
-                  fontFamily: "'Archivo Black',sans-serif",
+                  fontFamily: "var(--font-archivo-black),sans-serif",
                   fontSize: "clamp(36px,7vw,80px)",
                   lineHeight: 1.02,
                   letterSpacing: "-0.02em",
@@ -324,7 +319,7 @@ export default function Loading() {
             {/* blinking mono label */}
             <div
               style={{
-                fontFamily: "'IBM Plex Mono',monospace",
+                fontFamily: "var(--font-ibm-plex-mono),monospace",
                 fontSize: 12,
                 fontWeight: 700,
                 letterSpacing: "0.2em",
@@ -392,7 +387,7 @@ export default function Loading() {
             justifyContent: "space-between",
             alignItems: "center",
             flexShrink: 0,
-            fontFamily: "'IBM Plex Mono',monospace",
+            fontFamily: "var(--font-ibm-plex-mono),monospace",
             fontSize: 11,
             color: "rgba(20,18,26,0.45)",
           }}

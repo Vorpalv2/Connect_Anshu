@@ -38,16 +38,14 @@ export default function Loading() {
         display: "flex",
         flexDirection: "column",
         overflowX: "clip",
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "var(--font-inter), sans-serif",
         color: "#14121A",
       }}>
-        <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-
         {/* ── Top ticker ── */}
         <div style={{ overflow: "hidden", whiteSpace: "nowrap", backgroundColor: "#FF3B30", borderBottom: "2px solid #14121A", flexShrink: 0 }}>
           <div style={{ display: "inline-flex", animation: "marquee 10s linear infinite" }}>
             {Array.from({ length: 12 }).map((_, i) => (
-              <span key={i} style={{ display: "inline-block", padding: "9px 28px", fontFamily: "'Archivo Black',sans-serif", fontStyle: "italic", textTransform: "uppercase", fontSize: 13, letterSpacing: "0.06em", color: "#FFFDF5" }}>
+              <span key={i} style={{ display: "inline-block", padding: "9px 28px", fontFamily: "var(--font-archivo-black),sans-serif", fontStyle: "italic", textTransform: "uppercase", fontSize: 13, letterSpacing: "0.06em", color: "#FFFDF5" }}>
                 Loading article ·
               </span>
             ))}
@@ -73,13 +71,13 @@ export default function Loading() {
 
           {/* floating stickers */}
           <div style={{ position: "absolute", top: "18%", left: "8%", animation: "float-up 3.2s ease-in-out infinite" }}>
-            <div style={{ padding: "6px 14px", backgroundColor: "#F5E900", border: "2px solid #14121A", boxShadow: "3px 3px 0 #14121A", fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", transform: "rotate(-6deg)" }}>
+            <div style={{ padding: "6px 14px", backgroundColor: "#F5E900", border: "2px solid #14121A", boxShadow: "3px 3px 0 #14121A", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", transform: "rotate(-6deg)" }}>
               one sec
             </div>
           </div>
 
           <div style={{ position: "absolute", bottom: "20%", right: "7%", animation: "float-down 3.8s ease-in-out infinite" }}>
-            <div style={{ padding: "6px 14px", backgroundColor: "#FFB4B0", border: "2px solid #14121A", boxShadow: "3px 3px 0 #14121A", fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", transform: "rotate(5deg)" }}>
+            <div style={{ padding: "6px 14px", backgroundColor: "#FFB4B0", border: "2px solid #14121A", boxShadow: "3px 3px 0 #14121A", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", transform: "rotate(5deg)" }}>
               almost there
             </div>
           </div>
@@ -108,7 +106,7 @@ export default function Loading() {
                 boxShadow: "5px 5px 0 #14121A",
                 display: "flex", alignItems: "center", justifyContent: "center",
               }}>
-                <span style={{ fontFamily: "'Archivo Black',sans-serif", fontStyle: "italic", fontSize: 18, color: "#F5E900", textAlign: "center", lineHeight: 1.2 }}>
+                <span style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontStyle: "italic", fontSize: 18, color: "#F5E900", textAlign: "center", lineHeight: 1.2 }}>
                   hold<br />tight
                 </span>
               </div>
@@ -119,7 +117,7 @@ export default function Loading() {
 
             {/* headline */}
             <div style={{ textAlign: "center" }}>
-              <h1 style={{ fontFamily: "'Archivo Black',sans-serif", fontSize: "clamp(36px,7vw,80px)", lineHeight: 1.02, letterSpacing: "-0.02em", margin: 0 }}>
+              <h1 style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontSize: "clamp(36px,7vw,80px)", lineHeight: 1.02, letterSpacing: "-0.02em", margin: 0 }}>
                 fetching your{" "}
                 <span style={{
                   display: "inline-block",
@@ -136,7 +134,7 @@ export default function Loading() {
             </div>
 
             {/* blinking mono label */}
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(20,18,26,0.45)", display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 12, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(20,18,26,0.45)", display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", backgroundColor: "#FF3B30", animation: "blink 1s ease-in-out infinite" }} />
               loading blogs
               <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", backgroundColor: "#FF3B30", animation: "blink 1s ease-in-out infinite 0.5s" }} />
@@ -153,7 +151,7 @@ export default function Loading() {
         </div>
 
         {/* ── Bottom bar ── */}
-        <div style={{ borderTop: "2px solid #14121A", padding: "14px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: "rgba(20,18,26,0.45)" }}>
+        <div style={{ borderTop: "2px solid #14121A", padding: "14px 6vw", display: "flex", justifyContent: "space-between", alignItems: "center", flexShrink: 0, fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, color: "rgba(20,18,26,0.45)" }}>
           <span>loosely<span style={{ color: "#FF3B30" }}>.</span></span>
           <span style={{ letterSpacing: "0.1em", textTransform: "uppercase" }}>
             preparing blogs

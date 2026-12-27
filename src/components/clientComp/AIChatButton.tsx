@@ -45,7 +45,7 @@ export default function AIChatButton({ size = 18, showLabel = false }: AIChatBut
           color: "#FFFDF5",
           border: "2px solid #14121A",
           borderRadius: 8,
-          fontFamily: "'Archivo Black', sans-serif",
+          fontFamily: "var(--font-archivo-black), sans-serif",
           fontSize: 13,
           cursor: "pointer",
           boxShadow: "2px 2px 0 #14121A",

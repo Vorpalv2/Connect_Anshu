@@ -48,10 +48,6 @@ export default function Blog() {
 
   return (
     <>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
       <style>{`
         @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         @keyframes morph {
@@ -70,7 +66,7 @@ export default function Blog() {
           backgroundColor: "#FFFDF5",
           color: "#14121A",
           overflowX: "clip",
-          fontFamily: "'Inter',sans-serif",
+          fontFamily: "var(--font-inter),sans-serif",
         }}
       >
         {/* ── Ticker ── */}
@@ -94,7 +90,7 @@ export default function Blog() {
                 style={{
                   display: "inline-block",
                   padding: "10px 28px",
-                  fontFamily: "'Archivo Black',sans-serif",
+                  fontFamily: "var(--font-archivo-black),sans-serif",
                   fontStyle: "italic",
                   textTransform: "uppercase",
                   fontSize: 13,
@@ -129,7 +125,7 @@ export default function Blog() {
                 border: "2px solid #14121A",
                 borderRadius: 999,
                 fontSize: 11,
-                fontFamily: "'IBM Plex Mono',monospace",
+                fontFamily: "var(--font-ibm-plex-mono),monospace",
                 fontWeight: 700,
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
@@ -144,7 +140,7 @@ export default function Blog() {
 
             <h1
               style={{
-                fontFamily: "'Archivo Black',sans-serif",
+                fontFamily: "var(--font-archivo-black),sans-serif",
                 fontSize: "clamp(42px,8vw,88px)",
                 lineHeight: 1.02,
                 letterSpacing: "-0.02em",
@@ -195,7 +191,7 @@ export default function Blog() {
                 color: "#FFFDF5",
                 borderRadius: 999,
                 fontSize: 12,
-                fontFamily: "'IBM Plex Mono',monospace",
+                fontFamily: "var(--font-ibm-plex-mono),monospace",
                 fontWeight: 700,
                 letterSpacing: "0.15em",
                 textTransform: "uppercase",
@@ -247,7 +243,7 @@ export default function Blog() {
             >
               <span
                 style={{
-                  fontFamily: "'Archivo Black',sans-serif",
+                  fontFamily: "var(--font-archivo-black),sans-serif",
                   fontStyle: "italic",
                   color: "#F5E900",
                   textAlign: "center",
@@ -277,7 +273,7 @@ export default function Blog() {
                 justifyContent: "center",
                 textAlign: "center",
                 transform: "rotate(12deg)",
-                fontFamily: "'IBM Plex Mono',monospace",
+                fontFamily: "var(--font-ibm-plex-mono),monospace",
                 fontSize: 12,
                 fontWeight: 700,
                 textTransform: "uppercase",
@@ -309,7 +305,7 @@ export default function Blog() {
         >
           <h3
             style={{
-              fontFamily: "'Archivo Black',sans-serif",
+              fontFamily: "var(--font-archivo-black),sans-serif",
               fontSize: "clamp(24px,3vw,36px)",
               margin: 0,
             }}
@@ -319,7 +315,7 @@ export default function Blog() {
           <a
             href={`/blogs/all`}
             style={{
-              fontFamily: "'IBM Plex Mono',monospace",
+              fontFamily: "var(--font-ibm-plex-mono),monospace",
               fontSize: 11,
               fontWeight: 700,
               letterSpacing: "0.12em",
@@ -339,7 +335,7 @@ export default function Blog() {
         </Suspense>
 
         {/* ── Newsletter ── */}
-        <Newsletter />
+
       </div>
     </>
   );

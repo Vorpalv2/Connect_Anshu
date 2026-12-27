@@ -60,7 +60,7 @@ export default function Newsletter() {
             <div className="space-y-2">
               <h2
                 className="text-2xl sm:text-4xl tracking-tight text-[#FF3B30]"
-                style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
               >
                 Sign up for my <Mark color="#8FD3FF">newsletter</Mark>
               </h2>
@@ -73,7 +73,7 @@ export default function Newsletter() {
             {state?.success ? (
               <div
                 className="p-4 bg-[#14121A] text-white rounded-xl max-w-md mx-auto text-xs font-bold tracking-widest uppercase"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
               >
                 You&apos;re on the list &mdash; thank you.
               </div>

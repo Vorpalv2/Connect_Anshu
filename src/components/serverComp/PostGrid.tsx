@@ -2,6 +2,7 @@
 
 
 import { type SanityPost } from "@/sanity/queries/blogqueries";
+import { getImageLqip, resolveImageUrl } from "@/sanity/lib/image";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 
@@ -145,6 +146,11 @@ export default function PostGrid({allBlogs}:{allBlogs:SanityPost[]}) {
 }
 
 function PostCard({ post, i }: { post: SanityPost, i: number }) {
+  const coverUrl = resolveImageUrl(post.coverImage, { width: 640, height: 240, quality: 80 });
+  const coverLqip = getImageLqip(post.coverImage);
+  const coverAlt =
+    (typeof post.coverImage === "object" && post.coverImage?.alt) || post.title;
+
   return(
     <Link
       key={post.title}
@@ -162,7 +168,7 @@ function PostCard({ post, i }: { post: SanityPost, i: number }) {
             backgroundColor: PALETTE[index % PALETTE.length],
             border: "2px solid #14121A",
             borderRadius: "6px 6px 0 0",
-            fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, fontWeight: 700,
+            fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 10, fontWeight: 700,
             letterSpacing: "0.12em", textTransform: "uppercase",
             transform: `rotate(${ROTS[index % ROTS.length]})`,
           }}>
@@ -185,10 +191,20 @@ function PostCard({ post, i }: { post: SanityPost, i: number }) {
       >
         {/* swatch */}
         <div className="overflow-hidden" style={{ width: "100%", height: 100, borderRadius: 8, border: "2px solid #14121A", backgroundColor: SWATCH[i] }}>
-          <Image src={post.coverImage} width={320} height={80}  className="object-cover" alt={post.title}/>
+          {coverUrl && (
+            <Image
+              src={coverUrl}
+              width={320}
+              height={120}
+              className="w-full h-full object-cover"
+              alt={coverAlt}
+              placeholder={coverLqip ? "blur" : "empty"}
+              blurDataURL={coverLqip}
+            />
+          )}
         </div>
 
-        <h4 style={{ fontFamily: "'Archivo Black',sans-serif", fontSize: 18, lineHeight: 1.25, margin: 0 }}>
+        <h4 style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontSize: 18, lineHeight: 1.25, margin: 0 }}>
           {post.title}
         </h4>
 
@@ -197,10 +213,10 @@ function PostCard({ post, i }: { post: SanityPost, i: number }) {
         </p>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 12, borderTop: "1px solid rgba(20,18,26,0.1)", marginTop: "auto" }}>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: "rgba(20,18,26,0.45)" }}>
+          <span style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, color: "rgba(20,18,26,0.45)" }}>
             {post.date}
           </span>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", display: "flex", alignItems: "center", gap: 4 }}>
+          <span style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", display: "flex", alignItems: "center", gap: 4 }}>
             Read <ArrowUpRight size={12} />
           </span>
         </div>

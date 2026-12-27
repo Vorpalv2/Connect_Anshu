@@ -15,9 +15,10 @@ export const authorObject = defineType({
     }),
     defineField({
       name: 'avatar',
-      title: 'Avatar URL',
-      type: 'url',
-      description: 'Direct URL to the author avatar image.',
+      title: 'Avatar Image',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Upload the author avatar image to Sanity.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -29,7 +30,7 @@ export const authorObject = defineType({
     }),
   ],
   preview: {
-    select: { title: 'name', subtitle: 'bio' },
+    select: { title: 'name', subtitle: 'bio', media: 'avatar' },
   },
 })
 
@@ -215,11 +216,17 @@ const imageBlock = defineType({
   type: 'object',
   fields: [
     defineField({
+      name: 'image',
+      title: 'Upload Image',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Upload an image directly to Sanity (recommended).',
+    }),
+    defineField({
       name: 'src',
-      title: 'Image URL',
+      title: 'Or External Image URL (optional)',
       type: 'url',
-      description: 'Direct URL (Unsplash, CDN, etc.). Use Sanity image asset below for uploaded files.',
-      validation: (Rule) => Rule.required(),
+      description: 'Optional fallback direct URL (Unsplash, CDN, etc.) if not uploading to Sanity.',
     }),
     defineField({
       name: 'alt',
@@ -233,10 +240,76 @@ const imageBlock = defineType({
       type: 'string',
     }),
   ],
+  validation: (Rule) =>
+    Rule.custom((value) => {
+      const val = value as { image?: unknown; src?: string } | undefined
+      if (!val?.image && !val?.src) {
+        return 'Upload an image or provide an external image URL.'
+      }
+      return true
+    }),
   preview: {
-    select: { title: 'alt', subtitle: 'caption' },
-    prepare({ title, subtitle }) {
-      return { title: '🖼 ' + title, subtitle }
+    select: { title: 'alt', subtitle: 'caption', media: 'image' },
+    prepare({ title, subtitle, media }) {
+      return { title: '🖼 ' + (title ?? 'Image'), subtitle, media }
+    },
+  },
+})
+
+const videoBlock = defineType({
+  name: 'videoBlock',
+  title: 'Video',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'video',
+      title: 'Upload Video (MP4 / WebM)',
+      type: 'file',
+      options: { accept: 'video/mp4,video/webm' },
+      description: 'Upload short clips or demos directly to Sanity. For long HD videos, use an embed URL below to save bandwidth.',
+    }),
+    defineField({
+      name: 'embedUrl',
+      title: 'Or Video Embed URL (YouTube / Vimeo)',
+      type: 'url',
+      description: 'Paste a YouTube or Vimeo link for long-form video playback.',
+    }),
+    defineField({
+      name: 'poster',
+      title: 'Poster / Thumbnail Image (optional)',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Preview image shown before the uploaded video plays.',
+    }),
+    defineField({
+      name: 'caption',
+      title: 'Caption (optional)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'autoplay',
+      title: 'Autoplay (muted & looped)',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Enable for short silent clips or GIF-style demos.',
+    }),
+  ],
+  validation: (Rule) =>
+    Rule.custom((value) => {
+      const val = value as { video?: unknown; embedUrl?: string } | undefined
+      if (!val?.video && !val?.embedUrl) {
+        return 'Upload a video file or provide a YouTube/Vimeo embed URL.'
+      }
+      return true
+    }),
+  preview: {
+    select: { title: 'caption', subtitle: 'embedUrl', media: 'poster' },
+    prepare({ title, subtitle, media }) {
+      return {
+        title: '🎬 ' + (title || 'Video'),
+        subtitle: subtitle || 'Uploaded video file',
+        media,
+      }
     },
   },
 })
@@ -400,30 +473,38 @@ export const blogPostSchema = defineType({
     }),
     defineField({
       name: 'readTime',
-      title: 'Read time',
+      title: 'Read time (optional)',
       type: 'string',
       group: 'settings',
-      description: 'e.g. "5 min read". Fill in manually or compute from content length.',
-      validation: (Rule) => Rule.required(),
+      description: 'e.g. "5 min read". Leave empty to auto-calculate from word count.',
     }),
 
     // ── Cover image ──
     defineField({
       name: 'coverImage',
-      title: 'Cover image URL',
-      type: 'url',
+      title: 'Cover image',
+      type: 'image',
       group: 'content',
-      description: 'Direct URL for the hero image at the top of the article.',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text (optional)',
+          type: 'string',
+          description: 'Defaults to the post title if left empty.',
+        }),
+      ],
+      description: 'Upload the hero image shown at the top of the article and on blog cards.',
       validation: (Rule) => Rule.required(),
     }),
     // ── Table of contents ──
     defineField({
       name: 'toc',
-      title: 'Table of contents',
+      title: 'Table of contents (optional)',
       type: 'array',
       of: [{ type: 'tocEntry' }],
       group: 'content',
-      description: 'Each entry links to a headingBlock anchor in the content below.',
+      description: 'Optional manual override. If left empty, the sidebar TOC is auto-generated from Heading blocks.',
     }),
 
     // ── Content blocks ──
@@ -437,6 +518,7 @@ export const blogPostSchema = defineType({
         { type: 'headingBlock'   },
         { type: 'quoteBlock'     },
         { type: 'imageBlock'     },
+        { type: 'videoBlock'     },
         { type: 'listBlock' },
         { type: 'tableBlock' },
       ],
@@ -450,10 +532,11 @@ export const blogPostSchema = defineType({
       subtitle: 'date',
       media:    'coverImage',
     },
-    prepare({ title, subtitle }) {
+    prepare({ title, subtitle, media }) {
       return {
         title,
         subtitle: subtitle ?? 'Unpublished',
+        media,
       }
     },
   },
@@ -466,6 +549,7 @@ export {
   headingBlock,
   quoteBlock,
   imageBlock,
+  videoBlock,
   listBlock,
   tableCell,
   tableRow,

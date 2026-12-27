@@ -1,18 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import Link from 'next/link';
 import { motion, useScroll, useSpring, useTransform, useMotionValue, animate } from 'framer-motion';
 import {
   ArrowLeft,
+  ArrowUp,
+  ArrowUpRight,
   Clock,
   Calendar,
   Link2,
   Check,
 } from 'lucide-react';
+import { HiSparkles } from 'react-icons/hi2';
+import { useChatContext } from '@/components/context/AIChatContext';
 import Newsletter from '@/components/clientComp/Newsletter';
 import {type SanityPost } from '@/sanity/queries/blogqueries';
+import { resolveImageUrl } from '@/sanity/lib/image';
 import ViewCount from '../serverComp/ViewCount';
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
@@ -99,7 +104,6 @@ function CopyLink({ dark }: { dark: boolean }) {
 
   const border  = dark ? '#EEEBE3' : '#14121A';
   const bg      = dark ? '#1C1C1C' : '#FFFFFF';
-  const hoverBg = '#F5E900';
   const text    = dark ? '#EEEBE3' : '#14121A';
 
   return (
@@ -111,7 +115,7 @@ function CopyLink({ dark }: { dark: boolean }) {
       }}
       className="inline-flex items-center gap-2 px-4 py-2.5 border-2 rounded-full text-xs font-bold tracking-widest uppercase transition-colors hover:bg-[#F5E900]"
       style={{
-        fontFamily: "'IBM Plex Mono',monospace",
+        fontFamily: "var(--font-ibm-plex-mono),monospace",
         borderColor: border,
         backgroundColor: bg,
         color: text,
@@ -121,6 +125,40 @@ function CopyLink({ dark }: { dark: boolean }) {
       {copied ? 'Copied!' : 'Copy link'}
     </button>
   );
+}
+
+// ─── Video embed URL helper ───────────────────────────────────────────────────
+
+function getVideoEmbedUrl(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    const host = parsed.hostname.replace(/^www\./, '');
+
+    if (host === 'youtube.com' || host === 'm.youtube.com') {
+      const id =
+        parsed.searchParams.get('v') ??
+        parsed.pathname.match(/^\/(?:embed|shorts)\/([^/?]+)/)?.[1];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.slice(1).split('/')[0];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+
+    if (host === 'vimeo.com') {
+      const id = parsed.pathname.match(/^\/(\d+)/)?.[1];
+      return id ? `https://player.vimeo.com/video/${id}` : null;
+    }
+
+    if (host === 'player.vimeo.com') {
+      return rawUrl;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
 }
 
 // ─── Content block renderer ───────────────────────────────────────────────────
@@ -153,7 +191,7 @@ function Block({
       <h2
         id={block.id}
         className="scroll-mt-28 flex items-center gap-3 text-2xl sm:text-3xl tracking-tight pt-4"
-        style={{ fontFamily: "'Archivo Black',sans-serif", color: fg }}
+        style={{ fontFamily: "var(--font-archivo-black),sans-serif", color: fg }}
       >
         <span
           className="inline-block w-8 h-2.5 flex-shrink-0 border"
@@ -175,21 +213,21 @@ function Block({
       >
         <span
           className="block text-5xl leading-none mb-2"
-          style={{ fontFamily: "'Archivo Black',sans-serif", color: 'rgba(20,18,26,0.2)' }}
+          style={{ fontFamily: "var(--font-archivo-black),sans-serif", color: 'rgba(20,18,26,0.2)' }}
           aria-hidden
         >
           &ldquo;
         </span>
         <p
           className="text-lg sm:text-xl leading-snug text-[#14121A]"
-          style={{ fontFamily: "'Archivo Black',sans-serif" }}
+          style={{ fontFamily: "var(--font-archivo-black),sans-serif" }}
         >
           {block.text}
         </p>
         {block.cite && (
           <p
             className="text-[11px] font-bold tracking-widest uppercase mt-3 text-[#14121A]/60"
-            style={{ fontFamily: "'IBM Plex Mono',monospace" }}
+            style={{ fontFamily: "var(--font-ibm-plex-mono),monospace" }}
           >
             &mdash; {block.cite}
           </p>
@@ -197,7 +235,10 @@ function Block({
       </blockquote>
     );
 
-  if (block.type === 'image')
+  if (block.type === 'image') {
+    const imgSrc = resolveImageUrl(block.image ?? block.src, { width: 1200, quality: 85 });
+    if (!imgSrc) return null;
+
     return (
       <figure>
         <div
@@ -205,17 +246,91 @@ function Block({
           style={{ borderColor: dark ? '#333' : '#FFFFFF' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={block.src} alt={block.alt} className="w-full h-auto object-cover" />
+          <img src={imgSrc} alt={block.alt} className="w-full h-auto object-cover" />
         </div>
         {block.caption && (
           <figcaption
             className="text-xs mt-2 text-center"
-            style={{ fontFamily: "'IBM Plex Mono',monospace", color: muted }}
+            style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: muted }}
           >
             {block.caption}
           </figcaption>
         )}
       </figure>
+    );
+  }
+
+  if (block.type === 'video') {
+    const posterUrl = resolveImageUrl(block.poster, { width: 1200, quality: 80 });
+    const embedSrc = block.embedUrl ? getVideoEmbedUrl(block.embedUrl) : null;
+    const directSrc = block.url || (!embedSrc ? block.embedUrl : null);
+
+    if (!directSrc && !embedSrc) return null;
+
+    return (
+      <figure>
+        <div
+          className="rounded-lg overflow-hidden border-4 shadow-xl bg-black"
+          style={{ borderColor: dark ? '#333' : '#FFFFFF' }}
+        >
+          {directSrc ? (
+            <video
+              controls={!block.autoplay}
+              autoPlay={Boolean(block.autoplay)}
+              loop={Boolean(block.autoplay)}
+              muted={Boolean(block.autoplay)}
+              playsInline
+              preload="metadata"
+              poster={posterUrl || undefined}
+              className="w-full h-auto block"
+            >
+              <source src={directSrc} type={block.mimeType ?? undefined} />
+              Your browser does not support the video tag.
+            </video>
+          ) : (
+            <div className="relative w-full aspect-video">
+              <iframe
+                src={embedSrc!}
+                title={block.caption || 'Embedded video'}
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          )}
+        </div>
+        {block.caption && (
+          <figcaption
+            className="text-xs mt-2 text-center"
+            style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: muted }}
+          >
+            {block.caption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+
+  if (block.type === 'list')
+    return (
+      <ul className="space-y-3 pl-1">
+        {block.items.map((item, idx) => (
+          <li
+            key={idx}
+            className="flex items-start gap-3 text-base sm:text-lg leading-relaxed"
+            style={{ color: muted }}
+          >
+            <span
+              className="mt-2.5 w-2.5 h-2.5 rounded-full flex-shrink-0 border"
+              style={{
+                backgroundColor: PALETTE[(index + idx) % PALETTE.length],
+                borderColor: border,
+              }}
+            />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
     );
 
   if (block.type === 'table') {
@@ -240,7 +355,7 @@ function Block({
                     style={{
                       padding: '10px 16px',
                       border: `1px solid ${border}33`,
-                      fontFamily: "'Archivo Black',sans-serif",
+                      fontFamily: "var(--font-archivo-black),sans-serif",
                       fontSize: 13,
                       textAlign: 'left',
                       backgroundColor: '#14121A',
@@ -262,7 +377,7 @@ function Block({
                     style={{
                       padding: '10px 16px',
                       border: `1px solid ${border}33`,
-                      fontFamily: "'Inter',sans-serif",
+                      fontFamily: "var(--font-inter),sans-serif",
                       fontSize: 14,
                       textAlign: 'left',
                       backgroundColor: ri % 2 === 0 ? rowEven : rowOdd,
@@ -279,7 +394,7 @@ function Block({
         {block.caption && (
           <figcaption
             style={{
-              fontFamily: "'IBM Plex Mono',monospace",
+              fontFamily: "var(--font-ibm-plex-mono),monospace",
               fontSize: 11,
               color: muted,
               marginTop: 8,
@@ -296,12 +411,88 @@ function Block({
   return null;
 }
 
+// ─── Helpers: auto TOC & auto read time ───────────────────────────────────────
+
+function computeReadTime(content: SanityPost['content'] | undefined): string {
+  if (!Array.isArray(content)) return '1 min read';
+  const words = content.reduce((total, block) => {
+    if (block.type === 'paragraph' || block.type === 'heading' || block.type === 'quote') {
+      return total + block.text.trim().split(/\s+/).filter(Boolean).length;
+    }
+    if (block.type === 'list') {
+      return (
+        total +
+        block.items.reduce(
+          (sum, item) => sum + item.trim().split(/\s+/).filter(Boolean).length,
+          0
+        )
+      );
+    }
+    if (block.type === 'table') {
+      return (
+        total +
+        block.rows.reduce(
+          (rSum, row) =>
+            rSum +
+            row.cells.reduce(
+              (cSum, cell) => cSum + cell.value.trim().split(/\s+/).filter(Boolean).length,
+              0
+            ),
+          0
+        )
+      );
+    }
+    return total;
+  }, 0);
+
+  const minutes = Math.max(1, Math.round(words / 200));
+  return `${minutes} min read`;
+}
+
+const subscribeTheme = (callback: () => void) => {
+  window.addEventListener('storage', callback);
+  window.addEventListener('blog-theme-change', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('blog-theme-change', callback);
+  };
+};
+
+const getThemeSnapshot = () => {
+  try {
+    return window.localStorage.getItem('blog-theme') === 'dark';
+  } catch {
+    return false;
+  }
+};
+
+const getThemeServerSnapshot = () => false;
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function BlogArticle({ post, slug }: { post: SanityPost; slug: string }) {
+export default function BlogArticle({
+  post,
+  slug,
+  relatedPosts = [],
+}: {
+  post: SanityPost;
+  slug: string;
+  relatedPosts?: SanityPost[];
+}) {
+  const { toggleChat } = useChatContext();
 
-  // const [dark, setDark] = useState(localStorage.getItem("theme"==="dark?true:false));
-  const [dark, setDark] = useState(false);
+  const dark = useSyncExternalStore(
+    subscribeTheme,
+    getThemeSnapshot,
+    getThemeServerSnapshot
+  );
+
+  const toggleDark = () => {
+    try {
+      window.localStorage.setItem('blog-theme', dark ? 'light' : 'dark');
+      window.dispatchEvent(new Event('blog-theme-change'));
+    } catch {}
+  };
 
   const { scrollYProgress } = useScroll();
   const scaleY = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
@@ -322,17 +513,16 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
     return (
       <div
         className="w-full min-h-[70vh] flex items-center justify-center px-6"
-        style={{ fontFamily: "'Inter',sans-serif", backgroundColor: bg, color: fg }}
+        style={{ fontFamily: "var(--font-inter),sans-serif", backgroundColor: bg, color: fg }}
       >
-        <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <div className="text-center space-y-6 max-w-md">
           <span
             className="inline-block px-4 py-1.5 border-2 rounded-full text-[11px] font-bold tracking-widest uppercase -rotate-2"
-            style={{ fontFamily: "'IBM Plex Mono',monospace", borderColor: border, backgroundColor: '#FF3B30', color: '#FFFFFF' }}
+            style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", borderColor: border, backgroundColor: '#FF3B30', color: '#FFFFFF' }}
           >
             404 · Draft not found
           </span>
-          <h1 className="text-3xl sm:text-4xl tracking-tight" style={{ fontFamily: "'Archivo Black',sans-serif" }}>
+          <h1 className="text-3xl sm:text-4xl tracking-tight" style={{ fontFamily: "var(--font-archivo-black),sans-serif" }}>
             This post got lost in the edit.
           </h1>
           <p className="text-sm leading-relaxed" style={{ color: muted }}>
@@ -350,14 +540,27 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
     );
   }
 
-  const shareUrl = `https://www.anshuanand.in/${post.slug}/`;
+  const siteOrigin =
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.anshuanand.in';
+  const shareUrl = `${siteOrigin.replace(/\/$/, '')}/blogs/${post.slug}`;
+  const avatarUrl = resolveImageUrl(post.author.avatar, { width: 160, height: 160, quality: 80 });
+  const coverUrl = resolveImageUrl(post.coverImage, { width: 1400, quality: 85 });
+  const coverAlt =
+    (typeof post.coverImage === 'object' && post.coverImage?.alt) || post.title;
+
+  const effectiveToc =
+    post.toc && post.toc.length > 0
+      ? post.toc
+      : (post.content ?? [])
+          .filter((b): b is Extract<SanityPost['content'][number], { type: 'heading' }> => b.type === 'heading' && Boolean(b.id))
+          .map((b) => ({ id: b.id, label: b.text }));
+
+  const effectiveReadTime = post.readTime?.trim() || computeReadTime(post.content);
 
   return (
     <>
-      <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
       {/* ── Ceiling light toggle ── */}
-      <CeilingLightToggle dark={dark} onToggle={() => setDark((d) => !d)} />
+      <CeilingLightToggle dark={dark} onToggle={toggleDark} />
 
       {/* ── Scroll progress rope ── */}
       <div className="hidden md:block fixed top-4 left-4 bottom-6 w-3 z-50 pointer-events-none">
@@ -398,18 +601,27 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
         className="w-full overflow-x-clip"
         animate={{ backgroundColor: bg, color: fg }}
         transition={{ duration: 0.35 }}
-        style={{ fontFamily: "'Inter',sans-serif" }}
+        style={{ fontFamily: "var(--font-inter),sans-serif" }}
       >
-        <ViewCount slug={slug} />
-
         {/* ── Back nav ── */}
-        <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-4">
+        <div className="w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-6">
           <Link
             href="/blogs"
-            className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase transition-colors"
-            style={{ fontFamily: "'IBM Plex Mono',monospace", color: muted }}
+            className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full border-2 text-[11px] font-bold tracking-[0.16em] uppercase -rotate-1 hover:rotate-0 hover:-translate-y-0.5 transition-all duration-200"
+            style={{
+              fontFamily: "var(--font-ibm-plex-mono),monospace",
+              backgroundColor: card,
+              borderColor: border,
+              color: fg,
+              boxShadow: `3px 3px 0 ${border}`,
+            }}
           >
-            <ArrowLeft size={14} /> Back to blog
+            <span
+              className="w-6 h-6 rounded-full flex items-center justify-center border border-[#14121A] bg-[#F5E900] text-[#14121A] transition-transform duration-200 group-hover:-translate-x-0.5"
+            >
+              <ArrowLeft size={13} strokeWidth={2.5} />
+            </span>
+            Back to blog
           </Link>
         </div>
 
@@ -422,7 +634,7 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
                 className={`px-3 py-1 border-2 rounded-full text-[11px] font-bold tracking-widest uppercase ${i % 2 === 0 ? '-rotate-2' : 'rotate-2'}`}
                 style={{
                   backgroundColor: PALETTE[i % PALETTE.length],
-                  fontFamily: "'IBM Plex Mono',monospace",
+                  fontFamily: "var(--font-ibm-plex-mono),monospace",
                   borderColor: border,
                   color: '#14121A',
                 }}
@@ -434,49 +646,53 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
 
           <h1
             className="text-3xl sm:text-5xl md:text-[3.4rem] leading-[1.05] tracking-tight"
-            style={{ fontFamily: "'Archivo Black',sans-serif", color: fg }}
+            style={{ fontFamily: "var(--font-archivo-black),sans-serif", color: fg }}
           >
             {post.title}
           </h1>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mt-7">
             <div className="flex items-center gap-2.5 ">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.author.avatar}
-                alt={post.author.name}
-                className="w-9 h-9 scale-100 -rotate-4 object-cover"
-                style={{ borderColor: border }}
-              />
+              {avatarUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={avatarUrl}
+                  alt={post.author.name}
+                  className="w-9 h-9 scale-100 -rotate-4 object-cover"
+                  style={{ borderColor: border }}
+                />
+              )}
               <span className="text-sm font-semibold" style={{ color: fg }}>{post.author.name}</span>
             </div>
             <span
               className="inline-flex items-center gap-1.5 text-xs"
-              style={{ fontFamily: "'IBM Plex Mono',monospace", color: muted }}
+              style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: muted }}
             >
               <Calendar size={13} /> {post.date}
             </span>
             <span
               className="inline-flex items-center gap-1.5 text-xs"
-              style={{ fontFamily: "'IBM Plex Mono',monospace", color: muted }}
+              style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: muted }}
             >
-              <Clock size={13} /> {post.readTime}
+              <Clock size={13} /> {effectiveReadTime}
             </span>
           </div>
         </header>
 
         {/* ── Cover image ── */}
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 relative mb-16">
-          <div
-            className="rounded-lg overflow-hidden border-4 shadow-2xl -rotate-1"
-            style={{ borderColor: dark ? '#333' : '#FFFFFF' }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={post.coverImage} alt={post.title} className="w-full h-64 sm:h-96 object-cover" />
+        {coverUrl && (
+          <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 relative mb-16">
+            <div
+              className="rounded-lg overflow-hidden border-4 shadow-2xl -rotate-1"
+              style={{ borderColor: dark ? '#333' : '#FFFFFF' }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={coverUrl} alt={coverAlt} className="w-full h-64 sm:h-96 object-cover" />
+            </div>
+            <span className="absolute -top-3 left-14 w-16 h-7 bg-[#8FD3FF]/80 rotate-[-5deg] block pointer-events-none" />
+            <span className="absolute -bottom-3 right-14 w-16 h-7 bg-[#F5E900]/80 rotate-[4deg] block pointer-events-none" />
           </div>
-          <span className="absolute -top-3 left-14 w-16 h-7 bg-[#8FD3FF]/80 rotate-[-5deg] block pointer-events-none" />
-          <span className="absolute -bottom-3 right-14 w-16 h-7 bg-[#F5E900]/80 rotate-[4deg] block pointer-events-none" />
-        </div>
+        )}
 
         {/* ── Body + sidebar ── */}
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-14 items-start pb-10">
@@ -494,7 +710,7 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
                   key={tag}
                   className="px-3 py-1 rounded-full border text-[11px] font-semibold uppercase tracking-wide"
                   style={{
-                    fontFamily: "'IBM Plex Mono',monospace",
+                    fontFamily: "var(--font-ibm-plex-mono),monospace",
                     borderColor: `${border}33`,
                     color: muted,
                   }}
@@ -508,7 +724,7 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
             <div className="flex flex-wrap items-center gap-3">
               <span
                 className="text-[11px] font-bold tracking-widest uppercase"
-                style={{ fontFamily: "'IBM Plex Mono',monospace", color: muted }}
+                style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: muted }}
               >
                 Share
               </span>
@@ -524,7 +740,7 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
                   rel="noopener noreferrer"
                   className="px-4 py-2.5 border-2 rounded-full text-xs font-bold tracking-widest uppercase transition-colors hover:bg-[#F5E900]"
                   style={{
-                    fontFamily: "'IBM Plex Mono',monospace",
+                    fontFamily: "var(--font-ibm-plex-mono),monospace",
                     borderColor: border,
                     backgroundColor: card,
                     color: fg,
@@ -544,17 +760,19 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
                 boxShadow: shadow,
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.author.avatar}
-                alt={post.author.name}
-                className="w-14 h-14 rounded-full object-cover border-2 flex-shrink-0"
-                style={{ borderColor: border }}
-              />
+              {avatarUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={avatarUrl}
+                  alt={post.author.name}
+                  className="w-14 h-14 rounded-full object-cover border-2 flex-shrink-0"
+                  style={{ borderColor: border }}
+                />
+              )}
               <div>
                 <p
                   className="text-[10px] font-bold tracking-widest uppercase mb-1"
-                  style={{ fontFamily: "'IBM Plex Mono',monospace", color: '#FF3B30' }}
+                  style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: '#FF3B30' }}
                 >
                   Written by
                 </p>
@@ -565,52 +783,194 @@ export default function BlogArticle({ post, slug }: { post: SanityPost; slug: st
           </article>
 
           {/* TOC sidebar */}
-          <motion.aside
-            className="hidden lg:block sticky top-10"
-            initial={{ x: 500, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-          >
-            <nav
-              className="border-2 rounded-lg p-6 -rotate-1"
-              style={{
-                backgroundColor: tocBg,
-                borderColor: border,
-                boxShadow: `4px 4px 0 ${border}`,
-              }}
-              aria-label="Table of contents"
+          {effectiveToc.length > 0 && (
+            <motion.aside
+              className="hidden lg:block sticky top-10"
+              initial={{ x: 500, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
             >
-              <p
-                className="text-[10px] font-bold tracking-widest uppercase mb-4"
-                style={{ fontFamily: "'IBM Plex Mono',monospace", color: muted }}
+              <nav
+                className="border-2 rounded-lg p-6 -rotate-1"
+                style={{
+                  backgroundColor: tocBg,
+                  borderColor: border,
+                  boxShadow: `4px 4px 0 ${border}`,
+                }}
+                aria-label="Table of contents"
               >
-                On this page
-              </p>
-              <ul className="space-y-3">
-                {post.toc.map((item, i) => (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      className="flex items-start gap-2.5 text-sm leading-snug transition-colors"
-                      style={{ color: muted }}
-                    >
-                      <span
-                        className="w-2.5 h-2.5 mt-1.5 rounded-full flex-shrink-0 border"
-                        style={{ backgroundColor: PALETTE[i % PALETTE.length], borderColor: `${border}55` }}
-                      />
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </motion.aside>
+                <p
+                  className="text-[10px] font-bold tracking-widest uppercase mb-4"
+                  style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: muted }}
+                >
+                  On this page
+                </p>
+                <ul className="space-y-3">
+                  {effectiveToc.map((item, i) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        className="flex items-start gap-2.5 text-sm leading-snug transition-colors"
+                        style={{ color: muted }}
+                      >
+                        <span
+                          className="w-2.5 h-2.5 mt-1.5 rounded-full flex-shrink-0 border"
+                          style={{ backgroundColor: PALETTE[i % PALETTE.length], borderColor: `${border}55` }}
+                        />
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </motion.aside>
+          )}
         </div>
 
-        {/* ── Newsletter ── */}
-        <section className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-20">
-          <Newsletter />
-        </section>
+        {/* ── Related posts ── */}
+        {relatedPosts.length > 0 && (
+          <section
+            className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-6"
+            style={{ borderTop: `2px solid ${divider}` }}
+          >
+            <p
+              className="text-[11px] font-bold tracking-widest uppercase mb-2"
+              style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: '#FF3B30' }}
+            >
+              Keep reading
+            </p>
+            <h2
+              className="text-2xl sm:text-3xl tracking-tight mb-8"
+              style={{ fontFamily: "var(--font-archivo-black),sans-serif", color: fg }}
+            >
+              Related posts
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {relatedPosts.map((rel, idx) => {
+                const relCover = resolveImageUrl(rel.coverImage, { width: 640, height: 320, quality: 80 });
+                return (
+                  <Link
+                    key={rel.slug}
+                    href={`/blogs/${rel.slug}`}
+                    className="group flex flex-col border-2 rounded-xl p-4 transition-transform hover:-translate-y-1"
+                    style={{
+                      backgroundColor: card,
+                      borderColor: border,
+                      boxShadow: shadow,
+                    }}
+                  >
+                    {relCover && (
+                      <div
+                        className="w-full h-36 rounded-lg overflow-hidden border-2 mb-4"
+                        style={{ borderColor: border }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={relCover}
+                          alt={rel.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                    )}
+                    <span
+                      className="inline-block self-start px-2.5 py-0.5 border rounded-full text-[10px] font-bold tracking-widest uppercase mb-2"
+                      style={{
+                        backgroundColor: PALETTE[idx % PALETTE.length],
+                        borderColor: '#14121A',
+                        color: '#14121A',
+                        fontFamily: "var(--font-ibm-plex-mono),monospace",
+                      }}
+                    >
+                      {rel.categories?.[0] ?? 'Blog'}
+                    </span>
+                    <h3
+                      className="text-lg leading-snug mb-2"
+                      style={{ fontFamily: "var(--font-archivo-black),sans-serif", color: fg }}
+                    >
+                      {rel.title}
+                    </h3>
+                    <p className="text-xs leading-relaxed line-clamp-2 flex-1 mb-4" style={{ color: muted }}>
+                      {rel.excerpt}
+                    </p>
+                    <span
+                      className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest"
+                      style={{ fontFamily: "var(--font-ibm-plex-mono),monospace", color: fg }}
+                    >
+                      Read <ArrowUpRight size={13} />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ── Bottom navigation bar (Back to blog + Back to top) ── */}
+        <div
+          className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-14 flex flex-wrap items-center justify-between gap-4"
+          style={{ borderTop: `2px solid ${divider}` }}
+        >
+          <Link
+            href="/blogs"
+            className="group inline-flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-full border-2 text-[11px] font-bold tracking-[0.16em] uppercase -rotate-1 hover:rotate-0 hover:-translate-y-0.5 transition-all duration-200"
+            style={{
+              fontFamily: "var(--font-ibm-plex-mono),monospace",
+              backgroundColor: card,
+              borderColor: border,
+              color: fg,
+              boxShadow: `3px 3px 0 ${border}`,
+            }}
+          >
+            <span className="w-6 h-6 rounded-full flex items-center justify-center border border-[#14121A] bg-[#F5E900] text-[#14121A] transition-transform duration-200 group-hover:-translate-x-0.5">
+              <ArrowLeft size={13} strokeWidth={2.5} />
+            </span>
+            All posts
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="group inline-flex items-center gap-2.5 pl-4 pr-2 py-2 rounded-full border-2 text-[11px] font-bold tracking-[0.16em] uppercase rotate-1 hover:rotate-0 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+            style={{
+              fontFamily: "var(--font-ibm-plex-mono),monospace",
+              backgroundColor: card,
+              borderColor: border,
+              color: fg,
+              boxShadow: `3px 3px 0 ${border}`,
+            }}
+          >
+            Back to top
+            <span className="w-6 h-6 rounded-full flex items-center justify-center border border-[#14121A] bg-[#8FD3FF] text-[#14121A] transition-transform duration-200 group-hover:-translate-y-0.5">
+              <ArrowUp size={13} strokeWidth={2.5} />
+            </span>
+          </button>
+        </div>
+
       </motion.div>
+
+      {/* ── Floating Bottom-Right Stack (Ask AI + Reads badge below) ── */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-2.5">
+        <button
+          type="button"
+          onClick={toggleChat}
+          aria-label="Open AI reading assistant"
+          className="group inline-flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-11 sm:px-5 rounded-full bg-[#14121A] text-[#FFFDF5] border-2 hover:bg-[#2E4BFF] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
+          style={{
+            fontFamily: "var(--font-ibm-plex-mono),monospace",
+            borderColor: dark ? '#EEEBE3' : '#14121A',
+            boxShadow: '4px 4px 0 #F5E900',
+          }}
+        >
+          <HiSparkles
+            size={18}
+            className="text-[#F5E900] shrink-0 transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110"
+          />
+          <span className="hidden sm:inline text-xs font-bold tracking-[0.14em] uppercase">
+            Ask AI
+          </span>
+        </button>
+
+        <ViewCount slug={slug} dark={dark} />
+      </div>
     </>
   );
 }

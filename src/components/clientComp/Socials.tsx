@@ -18,7 +18,7 @@ export default function Socials({size}:{size:number}) {
           target="_blank"
             rel="noopener noreferrer"
           className={'text-white overflow-hidden rounded-2xl'}
-          style={{ display: "inline-flex", background: bgColor, alignItems: "center", justifyContent: "center", width: 40, height: 40, border: "2px solid #14121A", borderRadius: 8, backgroundColor: "white", fontFamily: "'Archivo Black',sans-serif", fontSize: 14, textDecoration: "none", color: "white", boxShadow: "2px 2px 0 #14121A", transition: "background-color 0.15s,box-shadow 0.15s" }}
+          style={{ display: "inline-flex", background: bgColor, alignItems: "center", justifyContent: "center", width: 40, height: 40, border: "2px solid #14121A", borderRadius: 8, backgroundColor: "white", fontFamily: "var(--font-archivo-black),sans-serif", fontSize: 14, textDecoration: "none", color: "white", boxShadow: "2px 2px 0 #14121A", transition: "background-color 0.15s,box-shadow 0.15s" }}
         >
           <Icon color={bgColor} stroke="white" size={size}/>
         </a>

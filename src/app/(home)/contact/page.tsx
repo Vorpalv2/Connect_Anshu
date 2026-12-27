@@ -9,6 +9,8 @@ import ActionContactForm from "@/app/actions/action.contactform";
 import Socials from "@/components/clientComp/Socials";
 import { type CreateEmailResponse } from "resend";
 
+const emailID= "connect@anshuanand.com"
+
 type StateType =
   | {
       success: boolean;
@@ -59,7 +61,7 @@ export default function Contact() {
     borderBottom: "2px solid #14121A",
     padding: "10px 0",
     fontSize: "clamp(18px,2.5vw,26px)",
-    fontFamily: "'Archivo Black',sans-serif",
+    fontFamily: "var(--font-archivo-black),sans-serif",
     color: "#14121A",
     outline: "none",
     transition: "border-color 0.2s",
@@ -67,13 +69,9 @@ export default function Contact() {
 
   return (
     <>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap"
-        rel="stylesheet"
-      />
       <style>{`
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-        ::placeholder { color: rgba(20,18,26,0.35); font-family:'Archivo Black',sans-serif; }
+        ::placeholder { color: rgba(20,18,26,0.35); font-family:var(--font-archivo-black),sans-serif; }
         textarea { resize: none; }
         .send-btn:hover { background-color: #FF3B30 !important; }
       `}</style>
@@ -85,7 +83,7 @@ export default function Contact() {
           margin: 0,
           backgroundColor: "#FFFDF5",
           color: "#14121A",
-          fontFamily: "'Inter',sans-serif",
+          fontFamily: "var(--font-inter),sans-serif",
           display: "flex",
           flexDirection: "column",
           overflowX: "clip",
@@ -169,7 +167,7 @@ export default function Contact() {
                   border: "2px solid #14121A",
                   borderRadius: 999,
                   fontSize: 11,
-                  fontFamily: "'IBM Plex Mono',monospace",
+                  fontFamily: "var(--font-ibm-plex-mono),monospace",
                   fontWeight: 700,
                   letterSpacing: "0.15em",
                   textTransform: "uppercase",
@@ -185,7 +183,7 @@ export default function Contact() {
               {/* Big headline — same tilted-word treatment */}
               <h1
                 style={{
-                  fontFamily: "'Archivo Black',sans-serif",
+                  fontFamily: "var(--font-archivo-black),sans-serif",
                   fontSize: "clamp(52px,9vw,120px)",
                   lineHeight: 1.0,
                   letterSpacing: "-0.02em",
@@ -236,7 +234,7 @@ export default function Contact() {
                     backgroundColor: "#F5E900",
                     border: "2px solid #14121A",
                     boxShadow: "4px 4px 0 #14121A",
-                    fontFamily: "'IBM Plex Mono',monospace",
+                    fontFamily: "var(--font-ibm-plex-mono),monospace",
                     fontSize: 11,
                     fontWeight: 700,
                     letterSpacing: "0.15em",
@@ -249,7 +247,7 @@ export default function Contact() {
                 </div>
                 <h2
                   style={{
-                    fontFamily: "'Archivo Black',sans-serif",
+                    fontFamily: "var(--font-archivo-black),sans-serif",
                     fontSize: "clamp(28px,4vw,48px)",
                     lineHeight: 1.1,
                     margin: "0 0 14px",
@@ -292,7 +290,7 @@ export default function Contact() {
                       position: "absolute",
                       top: -20,
                       left: 0,
-                      fontFamily: "'IBM Plex Mono',monospace",
+                      fontFamily: "var(--font-ibm-plex-mono),monospace",
                       fontSize: 10,
                       fontWeight: 700,
                       letterSpacing: "0.15em",
@@ -327,7 +325,7 @@ export default function Contact() {
                       position: "absolute",
                       top: -20,
                       left: 0,
-                      fontFamily: "'IBM Plex Mono',monospace",
+                      fontFamily: "var(--font-ibm-plex-mono),monospace",
                       fontSize: 10,
                       fontWeight: 700,
                       letterSpacing: "0.15em",
@@ -343,7 +341,7 @@ export default function Contact() {
                     type="email"
                     required
                     name="email"
-                    placeholder="contact@anshuanand.in"
+                    placeholder={emailID}
                     value={form.email}
                     onChange={(e) =>
                       setForm({ ...form, email: e.target.value })
@@ -364,7 +362,7 @@ export default function Contact() {
                       position: "absolute",
                       top: -20,
                       left: 0,
-                      fontFamily: "'IBM Plex Mono',monospace",
+                      fontFamily: "var(--font-ibm-plex-mono),monospace",
                       fontSize: 10,
                       fontWeight: 700,
                       letterSpacing: "0.15em",
@@ -417,7 +415,7 @@ export default function Contact() {
                       </svg>
                     )}
                   </span>
-                  <span style={{ fontFamily: "'Inter',sans-serif", fontSize: 14, color: "rgba(20,18,26,0.7)" }}>
+                  <span style={{ fontFamily: "var(--font-inter),sans-serif", fontSize: 14, color: "rgba(20,18,26,0.7)" }}>
                     I need a quick reply
                   </span>
                 </label>*/}
@@ -438,7 +436,7 @@ export default function Contact() {
                     border: "2px solid #14121A",
                     borderRadius: 12,
                     boxShadow: "5px 5px 0 rgba(20,18,26,0.25)",
-                    fontFamily: "'Archivo Black',sans-serif",
+                    fontFamily: "var(--font-archivo-black),sans-serif",
                     fontSize: "clamp(16px,2vw,22px)",
                     cursor: "pointer",
                     transition: "background-color 0.2s",

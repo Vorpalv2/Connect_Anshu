@@ -19,7 +19,7 @@ export default function ReverseSnap() {
       canvas.width = 160;
       canvas.height = 40;
 
-      ctx.font = "30px 'Caveat', cursive";
+      ctx.font = "30px var(--font-caveat), cursive";
       ctx.fillStyle = "black";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -117,7 +117,7 @@ export default function ReverseSnap() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.2 }}
         className="text-3xl md:text-4xl text-black tracking-tight select-none transition-transform hover:scale-105"
-        style={{ fontFamily: "'Caveat', cursive" }}
+        style={{ fontFamily: "var(--font-caveat), cursive" }}
       >
         Anshu Anand
       </motion.div>

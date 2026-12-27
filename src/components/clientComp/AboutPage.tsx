@@ -1,4 +1,8 @@
 
+'use client';
+
+import React, { useId, useRef } from 'react';
+import Link from 'next/link';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -7,7 +11,125 @@ import {
   TrendingUp,
   Pin,
 } from 'lucide-react';
-import Newsletter from './Newsletter';
+
+const NAV_HEIGHT = 72;
+const PEEK_STEP = 28;
+
+const SECTION_TABS = [
+  { id: 'intro', num: '01', label: 'Intro', dot: '#F5E900', dark: false },
+  { id: 'why-me', num: '02', label: 'Why Me', dot: '#FF3B30', dark: false },
+  { id: 'philosophy', num: '03', label: 'Philosophy', dot: '#F5E900', dark: true },
+  { id: 'services', num: '04', label: 'Services', dot: '#2E4BFF', dark: false },
+  { id: 'brand-goals', num: '05', label: 'Brand Goals', dot: '#F5E900', dark: true },
+  { id: 'about-anshu', num: '06', label: 'About Anshu', dot: '#8FD3FF', dark: false },
+] as const;
+
+function FolderTab({
+  num,
+  label,
+  dot,
+  dark = false,
+  onClick,
+}: {
+  num: string;
+  label: string;
+  dot: string;
+  dark?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Open section ${num}: ${label}`}
+      className={`absolute top-0 right-4 sm:right-8 h-[28px] inline-flex items-center gap-2 px-2.5 text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase cursor-pointer transition-all hover:opacity-100 ${
+        dark
+          ? 'text-white/85 hover:text-[#F5E900]'
+          : 'text-[#14121A]/70 hover:text-[#14121A]'
+      }`}
+      style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
+    >
+      <span
+        className="w-2 h-2 rounded-full border shrink-0"
+        style={{
+          backgroundColor: dot,
+          borderColor: dark ? 'rgba(255,255,255,0.6)' : '#14121A',
+        }}
+      />
+      {/*<span>{num}</span>*/}
+      {/*<span className="opacity-45">·</span>*/}
+      <span>{label}</span>
+    </button>
+  );
+}
+
+function CircularCtaButton({
+  href,
+  label,
+  ringText,
+  external = false,
+}: {
+  href: string;
+  label: string;
+  ringText: string;
+  external?: boolean;
+}) {
+  const pathId = useId();
+  const content = (
+    <>
+      <svg
+        viewBox="0 0 120 120"
+        className="cta-ring w-full h-full p-1"
+        aria-hidden="true"
+      >
+        <defs>
+          <path
+            id={pathId}
+            d="M 60, 60 m -43, 0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"
+          />
+        </defs>
+        <text
+          fill="currentColor"
+          fontSize="10.2"
+          fontWeight="700"
+          letterSpacing="2.4"
+          style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
+        >
+          <textPath href={`#${pathId}`} startOffset="0%" textLength="264">
+            {ringText}
+          </textPath>
+        </text>
+      </svg>
+
+      <span className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <span className="w-11 h-11 rounded-full bg-[#F5E900] text-[#14121A] border-2 border-[#14121A] flex items-center justify-center transition-transform duration-300 group-hover:scale-110">
+          <ArrowUpRight
+            size={18}
+            strokeWidth={2.5}
+            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </span>
+      </span>
+    </>
+  );
+
+  const className =
+    "cta-circle-btn group relative inline-flex items-center justify-center w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#14121A] text-[#FFFDF5] border-2 border-[#14121A] shadow-[4px_4px_0_#F5E900] hover:bg-[#2E4BFF] hover:-translate-y-1 hover:shadow-[6px_6px_0_#14121A] transition-all duration-300 shrink-0";
+
+  if (external) {
+    return (
+      <a href={href} aria-label={label} className={className}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} aria-label={label} className={className}>
+      {content}
+    </Link>
+  );
+}
 
 /** Highlighter-marker style span — mimics a real highlighter swipe behind text */
 const Mark: React.FC<{ children: React.ReactNode; color?: string }> = ({
@@ -35,7 +157,7 @@ const Edit: React.FC<{ before: string; after: string }> = ({ before, after }) =>
     </span>
     <span
       className="not-italic"
-      style={{ fontFamily: "'Caveat', cursive" }}
+      style={{ fontFamily: "var(--font-caveat), cursive" }}
     >
       <span className="text-[#FF3B30] text-2xl sm:text-3xl mr-1">↝</span>
     </span>
@@ -75,42 +197,66 @@ const SERVICES = [
 ];
 
 export const AboutMe: React.FC = () => {
-  // const [email, setEmail] = useState('');
-  // const [subscribed, setSubscribed] = useState(false);
+  const sentinelRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // const handleNewsletterSubmit = (e: React.FormEvent) => {
-  //   e.preventDefault();
-  //   if (email) {
-  //     setSubscribed(true);
-  //     setEmail('');
-  //   }
-  // };
+  const scrollToSection = (index: number) => {
+    const sentinel = sentinelRefs.current[index];
+    if (!sentinel) return;
+    const targetY =
+      sentinel.getBoundingClientRect().top +
+      window.scrollY -
+      (NAV_HEIGHT + index * PEEK_STEP);
+    window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+  };
 
   return (
     <>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-
       <div
         className="w-full bg-[#FFFDF5] text-[#14121A] selection:bg-[#F5E900] selection:text-[#14121A] overflow-x-clip"
-        style={{ fontFamily: "'Inter', sans-serif" }}
+        style={{ fontFamily: "var(--font-inter), sans-serif" }}
       >
+        <style>{`
+          @keyframes cta-ring-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          .cta-ring {
+            animation: cta-ring-spin 14s linear infinite;
+            transform-origin: center;
+          }
+          .cta-circle-btn:hover .cta-ring {
+            animation-play-state: paused;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-ring {
+              animation: none;
+            }
+          }
+        `}</style>
         {/* ================= 1. HERO ================= */}
-        <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-16 md:pt-20 pb-12">
+        <div ref={(el) => { sentinelRefs.current[0] = el; }} className="h-0" />
+        <section
+          id={SECTION_TABS[0].id}
+          className="sticky z-10 w-full bg-[#FFFDF5] flex flex-col justify-center"
+          style={{
+            top: NAV_HEIGHT,
+            minHeight: `calc(100svh - ${NAV_HEIGHT}px)`,
+          }}
+        >
+          <FolderTab {...SECTION_TABS[0]} onClick={() => scrollToSection(0)} />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-14 sm:pb-14">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-8">
               <div
                 className="inline-flex items-center gap-2 px-3 py-1 border-2 border-[#14121A] rounded-full text-[11px] font-semibold tracking-[0.15em] uppercase mb-6 bg-white"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
               >
                 Draft No. 001 &middot; Content Strategy &amp; Copywriting
               </div>
 
               <h1
                 className="text-4xl sm:text-6xl md:text-[5.2rem] leading-[1.02] tracking-tight"
-                style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
               >
                 Content that{' '}
                 <span className="block sm:inline">
@@ -123,20 +269,20 @@ export const AboutMe: React.FC = () => {
                 storytelling that connects &mdash; I help your business stand out in a noisy world.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 pt-8">
-                <a
+              <div className="flex flex-wrap items-center gap-6 pt-8">
+                <CircularCtaButton
                   href="https://wa.me/9953128488?text=Hello%20there!%20I'd%20like%20more%20info."
-                  className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#14121A] text-[#FFFDF5] text-xs font-bold tracking-[0.2em] uppercase rounded-full hover:bg-[#2E4BFF] transition-colors duration-200"
-                >
-                  Get in touch
-                  <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-1" />
-                </a>
-                <a
-                  href="#services"
-                  className="inline-flex items-center justify-center gap-1.5 px-2 py-4 text-[#14121A] text-xs font-bold tracking-[0.2em] uppercase"
+                  label="Get in touch"
+                  ringText={"GET IN TOUCH • GET IN TOUCH •\u00A0"}
+                  external
+                />
+                <button
+                  type="button"
+                  onClick={() => scrollToSection(3)}
+                  className="inline-flex items-center justify-center gap-1.5 px-2 py-4 text-[#14121A] text-xs font-bold tracking-[0.2em] uppercase cursor-pointer"
                 >
                   <Mark color="#8FD3FF">Explore services</Mark>
-                </a>
+                </button>
               </div>
             </div>
 
@@ -154,7 +300,7 @@ export const AboutMe: React.FC = () => {
               <div className="absolute bottom-2 left-0 w-[62%] bg-[#FF3B30] text-white p-4 rounded-lg shadow-lg -rotate-3 border-2 border-[#14121A]">
                 <p
                   className="text-[10px] font-bold tracking-widest uppercase opacity-80"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
                 >
                   Editor&apos;s note
                 </p>
@@ -170,7 +316,7 @@ export const AboutMe: React.FC = () => {
           </div>
 
           {/* Scattered stats */}
-          <div className="relative flex flex-wrap justify-center gap-5 sm:gap-8 mt-16 sm:mt-20 px-2">
+          <div className="relative flex flex-wrap justify-center gap-5 sm:gap-8 mt-12 sm:mt-16 px-2">
             {STATS.map(({ stat, label, color, rotate }) => (
               <div
                 key={label}
@@ -179,24 +325,34 @@ export const AboutMe: React.FC = () => {
               >
                 <p
                   className="text-2xl sm:text-3xl leading-none"
-                  style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                  style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
                 >
                   {stat}
                 </p>
                 <p
                   className="text-[10px] font-semibold tracking-widest uppercase mt-2 text-[#14121A]/70"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
                 >
                   {label}
                 </p>
               </div>
             ))}
           </div>
+          </div>
         </section>
 
         {/* ================= 2. VALUE PROP & IMAGE ================= */}
-        <section className="w-full bg-[#FFF6DE] border-y-2 border-[#14121A]">
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div ref={(el) => { sentinelRefs.current[1] = el; }} className="h-0" />
+        <section
+          id={SECTION_TABS[1].id}
+          className="sticky z-20 w-full bg-[#FFF6DE] rounded-t-3xl border-t-2 border-[#14121A] shadow-[0_-10px_28px_rgba(20,18,26,0.12)] flex flex-col justify-center"
+          style={{
+            top: NAV_HEIGHT + PEEK_STEP,
+            minHeight: `calc(100svh - ${NAV_HEIGHT + PEEK_STEP}px)`,
+          }}
+        >
+          <FolderTab {...SECTION_TABS[1]} onClick={() => scrollToSection(1)} />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-14 sm:pb-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
               <div className="lg:col-span-5 relative">
                 <div className="aspect-[4/5] w-full rounded-lg overflow-hidden border-4 border-white shadow-xl rotate-[-1.5deg]">
@@ -214,13 +370,13 @@ export const AboutMe: React.FC = () => {
               <div className="lg:col-span-7 space-y-6">
                 <span
                   className="text-xs font-bold tracking-[0.25em] uppercase text-[#FF3B30]"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
                 >
                   Why choose me
                 </span>
                 <h2
                   className="text-3xl sm:text-5xl leading-tight tracking-tight"
-                  style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                  style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
                 >
                   Designed to make you{' '}
                   <Mark color="#F5E900">stand out</Mark> from the crowd
@@ -262,18 +418,27 @@ export const AboutMe: React.FC = () => {
         </section>
 
         {/* ================= 3. STATEMENT BANNER ================= */}
-        <section className="relative w-full bg-[#2E4BFF] text-white py-20 sm:py-28 px-6 overflow-hidden">
+        <div ref={(el) => { sentinelRefs.current[2] = el; }} className="h-0" />
+        <section
+          id={SECTION_TABS[2].id}
+          className="sticky z-30 w-full bg-[#2E4BFF] text-white rounded-t-3xl border-t-2 border-[#14121A] shadow-[0_-10px_28px_rgba(20,18,26,0.18)] flex flex-col justify-center px-6 pt-14 pb-12 overflow-hidden"
+          style={{
+            top: NAV_HEIGHT + PEEK_STEP * 2,
+            minHeight: `calc(100svh - ${NAV_HEIGHT + PEEK_STEP * 2}px)`,
+          }}
+        >
+          <FolderTab {...SECTION_TABS[2]} onClick={() => scrollToSection(2)} />
           <span
             aria-hidden
             className="absolute -bottom-16 -left-10 text-[220px] sm:text-[300px] leading-none text-white/[0.08] select-none"
-            style={{ fontFamily: "'Archivo Black', sans-serif" }}
+            style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
           >
             &ldquo;
           </span>
           <div className="relative max-w-3xl mx-auto text-center space-y-6">
             <blockquote
               className="text-2xl sm:text-4xl leading-snug"
-              style={{ fontFamily: "'Archivo Black', sans-serif" }}
+              style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
             >
               Great content doesn&apos;t just inform &mdash; it{' '}
               <Mark color="#F5E900">transforms</Mark>. I aim to create content that leaves a
@@ -281,7 +446,7 @@ export const AboutMe: React.FC = () => {
             </blockquote>
             <p
               className="text-xs font-bold tracking-[0.3em] uppercase pt-2 text-white/70"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
             >
               &mdash; Anshu Anand
             </p>
@@ -289,17 +454,27 @@ export const AboutMe: React.FC = () => {
         </section>
 
         {/* ================= 4. SERVICES ================= */}
-        <section id="services" className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-20">
-          <div className="text-center max-w-2xl mx-auto mb-16">
+        <div ref={(el) => { sentinelRefs.current[3] = el; }} className="h-0" />
+        <section
+          id={SECTION_TABS[3].id}
+          className="sticky z-40 w-full bg-[#FFFDF5] rounded-t-3xl border-t-2 border-[#14121A] shadow-[0_-10px_28px_rgba(20,18,26,0.14)] flex flex-col justify-center"
+          style={{
+            top: NAV_HEIGHT + PEEK_STEP * 3,
+            minHeight: `calc(100svh - ${NAV_HEIGHT + PEEK_STEP * 3}px)`,
+          }}
+        >
+          <FolderTab {...SECTION_TABS[3]} onClick={() => scrollToSection(3)} />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-14 sm:pb-14">
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
             <span
               className="text-xs font-bold tracking-[0.25em] uppercase text-[#FF3B30]"
-              style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+              style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
             >
               Services &amp; capabilities
             </span>
             <h2
               className="text-3xl sm:text-5xl tracking-tight mt-3"
-              style={{ fontFamily: "'Archivo Black', sans-serif" }}
+              style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
             >
               How can I help?
             </h2>
@@ -312,7 +487,7 @@ export const AboutMe: React.FC = () => {
                   className={`absolute -top-0 left-6 px-4 py-1.5 border-2 border-[#14121A] rounded-t-md text-[10px] font-bold tracking-widest uppercase ${
                     i % 2 === 0 ? 'rotate-[-2deg]' : 'rotate-[2deg]'
                   }`}
-                  style={{ backgroundColor: tabColor, fontFamily: "'IBM Plex Mono', monospace" }}
+                  style={{ backgroundColor: tabColor, fontFamily: "var(--font-ibm-plex-mono), monospace" }}
                 >
                   {tab}
                 </span>
@@ -329,53 +504,73 @@ export const AboutMe: React.FC = () => {
               </div>
             ))}
           </div>
+          </div>
         </section>
 
         {/* ================= 5. BRAND GOALS SPLIT ================= */}
-        <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-20">
-          <div className="bg-[#FF3B30] text-white rounded-2xl p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center border-2 border-[#14121A] shadow-[8px_8px_0_#14121A]">
-            <div className="space-y-6">
-              <span
-                className="text-xs font-bold tracking-[0.25em] uppercase text-[#14121A]/70"
-                style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-              >
-                Elevate your brand goals
-              </span>
-              <h2
-                className="text-3xl sm:text-5xl leading-tight tracking-tight"
-                style={{ fontFamily: "'Archivo Black', sans-serif" }}
-              >
-                Your brand deserves to be the next big thing&hellip;
-              </h2>
-              <p className="text-white/85 text-sm sm:text-base leading-relaxed">
-                Your story deserves to be told in a way that captures immediate attention and
-                inspires lasting loyalty. Let&apos;s collaborate to build a content system that
-                scales your business.
-              </p>
-              <div>
-                <a
-                  href="/contact"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-[#14121A] text-white text-xs font-bold tracking-[0.2em] uppercase rounded-full hover:bg-white hover:text-[#14121A] transition-colors"
+        <div ref={(el) => { sentinelRefs.current[4] = el; }} className="h-0" />
+        <section
+          id={SECTION_TABS[4].id}
+          className="sticky z-50 w-full bg-[#FF3B30] text-white rounded-t-3xl border-t-2 border-[#14121A] shadow-[0_-10px_28px_rgba(20,18,26,0.18)] flex flex-col justify-center"
+          style={{
+            top: NAV_HEIGHT + PEEK_STEP * 4,
+            minHeight: `calc(100svh - ${NAV_HEIGHT + PEEK_STEP * 4}px)`,
+          }}
+        >
+          <FolderTab {...SECTION_TABS[4]} onClick={() => scrollToSection(4)} />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-14 sm:pb-14">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div className="space-y-6">
+                <span
+                  className="text-xs font-bold tracking-[0.25em] uppercase text-[#14121A]/75"
+                  style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
                 >
-                  Work with me <ArrowRight size={14} />
-                </a>
+                  Elevate your brand goals
+                </span>
+                <h2
+                  className="text-3xl sm:text-5xl leading-tight tracking-tight"
+                  style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
+                >
+                  Your brand deserves to be the next big thing&hellip;
+                </h2>
+                <p className="text-white/90 text-sm sm:text-base leading-relaxed">
+                  Your story deserves to be told in a way that captures immediate attention and
+                  inspires lasting loyalty. Let&apos;s collaborate to build a content system that
+                  scales your business.
+                </p>
+                <div className="pt-2">
+                  <CircularCtaButton
+                    href="/contact"
+                    label="Work with me"
+                    ringText={"WORK WITH ME • WORK WITH ME •\u00A0"}
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="aspect-video lg:aspect-square w-full rounded-lg overflow-hidden relative border-2 border-[#14121A] rotate-1">
-              <img
-                src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800"
-                alt="Brand architecture"
-                className="w-full h-full object-cover"
-                style={{ filter: 'sepia(0.15) saturate(1.4) hue-rotate(-10deg)' }}
-              />
+              <div className="aspect-video lg:aspect-square w-full max-w-md lg:max-w-none mx-auto rounded-lg overflow-hidden relative border-2 border-[#14121A] shadow-[8px_8px_0_#14121A] rotate-1">
+                <img
+                  src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800"
+                  alt="Brand architecture"
+                  className="w-full h-full object-cover"
+                  style={{ filter: 'sepia(0.15) saturate(1.4) hue-rotate(-10deg)' }}
+                />
+              </div>
             </div>
           </div>
         </section>
 
         {/* ================= 6. ABOUT ANSHU ANAND ================= */}
-        <section className="w-full bg-[#FFF6DE] border-y-2 border-[#14121A]">
-          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-20">
+        <div ref={(el) => { sentinelRefs.current[5] = el; }} className="h-0" />
+        <section
+          id={SECTION_TABS[5].id}
+          className="sticky z-[60] w-full bg-[#FFF6DE] rounded-t-3xl border-t-2 border-[#14121A] shadow-[0_-10px_28px_rgba(20,18,26,0.14)] flex flex-col justify-center"
+          style={{
+            top: NAV_HEIGHT + PEEK_STEP * 5,
+            minHeight: `calc(100svh - ${NAV_HEIGHT + PEEK_STEP * 5}px)`,
+          }}
+        >
+          <FolderTab {...SECTION_TABS[5]} onClick={() => scrollToSection(5)} />
+          <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-14 sm:pb-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
               <div className="lg:col-span-5 order-2 lg:order-1 relative">
                 <div className="aspect-[4/5] w-full rounded-lg overflow-hidden border-4 border-white shadow-xl rotate-2">
@@ -391,13 +586,13 @@ export const AboutMe: React.FC = () => {
               <div className="lg:col-span-7 order-1 lg:order-2 space-y-6">
                 <span
                   className="text-xs font-bold tracking-[0.25em] uppercase text-[#FF3B30]"
-                  style={{ fontFamily: "'IBM Plex Mono', monospace" }}
+                  style={{ fontFamily: "var(--font-ibm-plex-mono), monospace" }}
                 >
                   Meet the strategist
                 </span>
                 <h2
                   className="text-3xl sm:text-5xl leading-tight tracking-tight"
-                  style={{ fontFamily: "'Archivo Black', sans-serif" }}
+                  style={{ fontFamily: "var(--font-archivo-black), sans-serif" }}
                 >
                   I&apos;m Anshu Anand, your brand&apos;s{' '}
                   <Mark color="#8FD3FF">new secret weapon</Mark>
@@ -414,12 +609,11 @@ export const AboutMe: React.FC = () => {
                   photography.
                 </p>
                 <div className="pt-2">
-                  <a
+                  <CircularCtaButton
                     href="/contact"
-                    className="inline-flex items-center gap-2 px-8 py-4 bg-[#14121A] text-white text-xs font-bold tracking-[0.2em] uppercase rounded-full hover:bg-[#2E4BFF] transition-colors"
-                  >
-                    Let&apos;s work together <ArrowRight size={14} />
-                  </a>
+                    label="Work with me"
+                    ringText={"WORK WITH ME • WORK WITH ME •\u00A0"}
+                  />
                 </div>
               </div>
             </div>
@@ -427,7 +621,7 @@ export const AboutMe: React.FC = () => {
         </section>
 
         {/* ================= 7. NEWSLETTER ================= */}
-        <Newsletter/>
+
       </div>
     </>
   );
@@ -598,7 +792,7 @@ export default AboutMe;
 //             <Quote size={40} className="mx-auto text-gray-600 mb-2" />
 //             <blockquote
 //               className="text-3xl sm:text-5xl text-gray-100 leading-snug font-normal"
-//               style={{ fontFamily: "'Caveat', cursive" }}
+//               style={{ fontFamily: "var(--font-caveat), cursive" }}
 //             >
 //               "Great content doesn't just inform, it transforms. I aim to create content that leaves a mark and drives meaningful change."
 //             </blockquote>

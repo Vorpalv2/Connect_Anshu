@@ -8,33 +8,35 @@ import CommandPalette, {
   useHandleOpenCommandPalette,
 } from "react-cmdk";
 import "react-cmdk/dist/cmdk.css";
-import { getAllSlugs} from "@/sanity/queries/blogqueries";
+import { getAllSlugsAndTitle } from "@/sanity/queries/blogqueries";
+
+type PostSummary = { slug: string; title: string };
 
 // Persists across component mounts within the same session
-let cachedSlugs: string[] | null = null;
+let cachedPosts: PostSummary[] | null = null;
 
 export default function CMDPaletteModal() {
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [page, setPage] = useState<"root" | "blogs">("root");
-  const [slugs, setSlugs] = useState<string[]>(cachedSlugs || []);
+  const [page] = useState<"root" | "blogs">("root");
+  const [posts, setPosts] = useState<PostSummary[]>(cachedPosts || []);
   const [search, setSearch] = useState("");
   const router = useRouter();
 
   useEffect(() => {
-    if (cachedSlugs) return;
+    if (cachedPosts) return;
 
-    const fetchSlugs = async () => {
+    const fetchPosts = async () => {
       try {
-        const allSlugs = await getAllSlugs();
-        const extracted = allSlugs?.map((item) => item.slug) ?? [];
-        cachedSlugs = extracted;
-        setSlugs(extracted);
+        const allPosts = await getAllSlugsAndTitle();
+        const extracted = (allPosts ?? []).filter((item) => item?.slug);
+        cachedPosts = extracted;
+        setPosts(extracted);
       } catch (error) {
-        console.error("Failed to fetch CMDK slugs:", error);
+        console.error("Failed to fetch CMDK posts:", error);
       }
     };
 
-    fetchSlugs();
+    fetchPosts();
   }, []);
 
   // Helper for fast client-side navigation + palette closing
@@ -78,17 +80,21 @@ export default function CMDPaletteModal() {
             id: "create-post",
             children: "Create New Post",
             icon: "PlusIcon",
-            onClick: () => navigateTo("/studio/structure/blogPost"),
+            onClick: () => {
+              setIsOpen(false);
+              setSearch("");
+              window.open("/studio/structure/blogPost", "_blank", "noopener,noreferrer");
+            },
           },
         ],
       },
       {
         heading: "Recent Posts",
         id: "recent-posts",
-        items: slugs.map((slug, index) => ({
+        items: posts.map((post, index) => ({
           id: `post-${index}`,
-          children: slug,
-          onClick: () => navigateTo(`/blogs/${slug}`),
+          children: post.title || post.slug,
+          onClick: () => navigateTo(`/blogs/${post.slug}`),
         })),
       },
     ],

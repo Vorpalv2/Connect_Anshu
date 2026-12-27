@@ -3,6 +3,7 @@
 // Usage: import these into your Next.js app and call them with your sanity client.
 
 import { createClient, groq } from "next-sanity";
+import type { ImageFieldValue } from "@/sanity/lib/image";
 
 // ─── Sanity client (embedded / App Router) ────────────────────────────────────
 // Replace the values below with your actual project config.
@@ -15,6 +16,38 @@ export const client = createClient({
 
 // ─── GROQ fragment helpers ────────────────────────────────────────────────────
 
+const IMAGE_ASSET_FIELDS = `
+  asset->{
+    _id,
+    url,
+    metadata {
+      lqip,
+      dimensions { width, height }
+    }
+  },
+  crop,
+  hotspot,
+  alt
+`;
+
+const AUTHOR_PROJECTION = `
+  author {
+    name,
+    "avatar": select(
+      defined(avatar.asset) => avatar { ${IMAGE_ASSET_FIELDS} },
+      avatar
+    ),
+    bio
+  }
+`;
+
+const COVER_IMAGE_PROJECTION = `
+  "coverImage": select(
+    defined(coverImage.asset) => coverImage { ${IMAGE_ASSET_FIELDS} },
+    coverImage
+  )
+`;
+
 const CONTENT_FRAGMENT = groq`
   content[] {
     _type,
@@ -24,8 +57,30 @@ const CONTENT_FRAGMENT = groq`
     _type == "headingBlock"   => { "type": "heading", text, "id": id.current },
     // quote
     _type == "quoteBlock"     => { "type": "quote", text, cite },
-    // image
-    _type == "imageBlock"     => { "type": "image", src, alt, caption },
+    // image (supports both uploaded Sanity image assets and legacy URL strings)
+    _type == "imageBlock"     => {
+      "type": "image",
+      "image": select(
+        defined(image.asset) => image { ${IMAGE_ASSET_FIELDS} },
+        null
+      ),
+      src,
+      alt,
+      caption
+    },
+    // video (supports uploaded Sanity video files and YouTube/Vimeo embed URLs)
+    _type == "videoBlock"     => {
+      "type": "video",
+      "url": video.asset->url,
+      "mimeType": video.asset->mimeType,
+      embedUrl,
+      "poster": select(
+        defined(poster.asset) => poster { ${IMAGE_ASSET_FIELDS} },
+        null
+      ),
+      caption,
+      autoplay
+    },
     // list
     _type == "listBlock"      => { "type": "list", items },
     _type == "tableBlock" => {
@@ -47,10 +102,10 @@ export const POST_QUERY = groq`
     excerpt,
     categories,
     tags,
-    author { name, avatar, bio },
+    ${AUTHOR_PROJECTION},
     "date":        date,
     readTime,
-    coverImage,
+    ${COVER_IMAGE_PROJECTION},
     toc[]          { "id": id, label },
     ${CONTENT_FRAGMENT}
   }
@@ -86,8 +141,8 @@ export const POSTS_LIST_QUERY = groq`
     tags,
     "date":   date,
     readTime,
-    coverImage,
-    author { name, avatar, bio },
+    ${COVER_IMAGE_PROJECTION},
+    ${AUTHOR_PROJECTION},
   }
 `;
 
@@ -102,8 +157,8 @@ export const ALL_POSTS_LIST_QUERY = groq`
     tags,
     "date":   date,
     readTime,
-    coverImage,
-    author { name, avatar, bio },
+    ${COVER_IMAGE_PROJECTION},
+    ${AUTHOR_PROJECTION},
   }
 `;
 
@@ -133,8 +188,8 @@ export const RELATED_POSTS_QUERY = groq`
     categories,
     "date":   date,
     readTime,
-    coverImage,
-    author { name, avatar, bio },
+    ${COVER_IMAGE_PROJECTION},
+    ${AUTHOR_PROJECTION},
   }
 `;
 
@@ -144,7 +199,16 @@ export type SanityContentBlock =
   | { type: "paragraph"; text: string }
   | { type: "heading"; text: string; id: string }
   | { type: "quote"; text: string; cite?: string }
-  | { type: "image"; src: string; alt: string; caption?: string }
+  | { type: "image"; image?: ImageFieldValue; src?: string; alt: string; caption?: string }
+  | {
+      type: "video";
+      url?: string | null;
+      mimeType?: string | null;
+      embedUrl?: string | null;
+      poster?: ImageFieldValue;
+      caption?: string | null;
+      autoplay?: boolean;
+    }
   | { type: "list"; items: string[] }
   | {
       type: "table";
@@ -159,10 +223,10 @@ export type SanityPost = {
   excerpt: string;
   categories: string[];
   tags: string[];
-  author: { name: string; avatar: string; bio: string };
+  author: { name: string; avatar: ImageFieldValue; bio: string };
   date: string; // 'YYYY-MM-DD' from Sanity → format in UI
   readTime: string;
-  coverImage: string;
+  coverImage: ImageFieldValue;
   toc: { id: string; label: string }[];
   content: SanityContentBlock[];
 };

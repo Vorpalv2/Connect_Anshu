@@ -23,16 +23,16 @@ export default async function FeaturedPost() {
     <span aria-hidden style={{ position: "absolute", right: -60, top: -60, width: 200, height: 200, borderRadius: "50%", backgroundColor: "#1e1b2e", opacity: 0.7, pointerEvents: "none" }} />
 
     {/* big number */}
-    <div style={{ fontFamily: "'Archivo Black',sans-serif", fontSize: "clamp(56px,9vw,120px)", fontStyle: "italic", color: "#FF3B30", lineHeight: 1, position: "relative" }}>
+    <div style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontSize: "clamp(56px,9vw,120px)", fontStyle: "italic", color: "#FF3B30", lineHeight: 1, position: "relative" }}>
       01
     </div>
 
     {/*<div style={{ position: "relative" }}>
-      <span style={{ display: "inline-block", padding: "3px 12px", backgroundColor: "#F5E900", border: "2px solid #FFFDF5", fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "#14121A", boxShadow: "3px 3px 0 #FF3B30", transform: "rotate(-1deg)", marginBottom: 16 }}>
+      <span style={{ display: "inline-block", padding: "3px 12px", backgroundColor: "#F5E900", border: "2px solid #FFFDF5", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "#14121A", boxShadow: "3px 3px 0 #FF3B30", transform: "rotate(-1deg)", marginBottom: 16 }}>
         {featured.tag}
       </span>*/}
 
-      <h2 style={{ fontFamily: "'Archivo Black',sans-serif", fontSize: "clamp(24px,3.5vw,44px)", lineHeight: 1.08, margin: "0 0 14px", color: "#FFFDF5" }}>
+      <h2 style={{ fontFamily: "var(--font-archivo-black),sans-serif", fontSize: "clamp(24px,3.5vw,44px)", lineHeight: 1.08, margin: "0 0 14px", color: "#FFFDF5" }}>
         {featured.title}
       </h2>
 
@@ -40,7 +40,7 @@ export default async function FeaturedPost() {
         {featured.excerpt}
       </p>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,245,0.5)", marginBottom: 20 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,253,245,0.5)", marginBottom: 20 }}>
         <span style={{ display: "flex", alignItems: "center", gap: 5 }}><Clock size={12} />{featured.date}</span>
         <span>{featured.readTime}</span>
         {/*<span>{featured.category}</span>*/}
@@ -49,7 +49,7 @@ export default async function FeaturedPost() {
       <a
         href={`/blogs/${featured.slug}`}
         className="read-btn"
-        style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 999, backgroundColor: "#F5E900", color: "#14121A", fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", textDecoration: "none" }}
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 22px", borderRadius: 999, backgroundColor: "#F5E900", color: "#14121A", fontFamily: "var(--font-ibm-plex-mono),monospace", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", textDecoration: "none" }}
       >
         Read article <ArrowUpRight size={13} />
       </a>
